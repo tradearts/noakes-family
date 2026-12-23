@@ -1,2 +1,4 @@
 # noakes-family
-Noakes family origins: map, family lines and heritage trip plan
+Noakes family origins: a family tree you can zoom through, with stories, records, places and how sure each link is.
+
+Living and recent family are not named. Sources and credits are at the end of the Summary page.

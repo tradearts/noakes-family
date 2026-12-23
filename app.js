@@ -1,0 +1,160 @@
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=()=>innerWidth<=600;
+const ids=Object.keys(P).map(Number),G=i=>31-Math.clz32(i),GR={p:'Proven',b:'Probable',d:'Doubtful',f:'Family'};
+const ini=n=>n.replace(/[^A-Za-z ,]/g,'').split(',')[0].split(' ').filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i==0||i==a.length-1).join('');
+const side=i=>{while(i>15)i>>=1;return{8:'sand',4:'sand',2:'sand',9:'green',5:'grey',12:'blue',6:'blue',3:'blue',13:'rose',7:'grey'}[i]||'grey'};
+let how='c',cty='';const cn=i=>{for(const k in FROM)if(FROM[k].includes(i))return k;return'en'},col=i=>how=='c'?cn(i):side(i);
+const basis=i=>{const p=P[i],b=(p.ev||[]).find(e=>/^(Born|Baptised)/.test(e[1]));return p.live||i==1||cn(i)=='un'?'':b?({p:'recorded',b:'probable',d:'by the tree, not proven',f:'known in the family'})[b[3]]:'from where the family lived'};
+const rel=i=>{const g=G(i),m=i%2?'mother':'father';if(!g)return'You';if(g==1)return m[0].toUpperCase()+m.slice(1);if(g==2)return'Grand'+m;if(g==3)return'Great-grand'+m;const n=g-2,s=n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th';return n+s+' great-grand'+m};
+const path=i=>{const a=[];for(;i>1;i>>=1)a.push(i);return a};
+const lab=(g,s)=>{s=(s||'').replace(/^(Proven|Probable|Doubtful)(: )?/,'');return`<span class="g ${g}">${GR[g]}${s?': '+E(s):''}</span>`};
+const av=i=>`<span class="av" style="--c:var(--${col(i)})">${P[i].unk?'?':E(ini(P[i].n))}</span>`;
+
+/* ---- pan and zoom, shared by the tree and the map ---- */
+function pan(el,draw,min,max){
+  const v={x:0,y:0,k:1},t={x:0,y:0,k:1};let raf=0,last=0,vx=0,vy=0,pts=new Map,moved=0,d0=0;
+  const step=now=>{const dt=Math.min(50,now-last||16);last=now;
+    if(!pts.size&&(Math.abs(vx)>.02||Math.abs(vy)>.02)){t.x+=vx*dt;t.y+=vy*dt;const f=Math.exp(-dt/220);vx*=f;vy*=f}
+    const a=calm?1:1-Math.exp(-dt/(z.slow||70)),lk=Math.log(v.k)+(Math.log(t.k)-Math.log(v.k))*a;
+    // keep the zoom centred on the same point while easing
+    const nk=Math.exp(lk),w=Math.abs(t.k-v.k)<1e-9?a:(1/v.k-1/nk)/(1/v.k-1/t.k||1);
+    const cx=(innerWidth/2-v.x)/v.k,cy=(innerHeight/2-v.y)/v.k,tx=(innerWidth/2-t.x)/t.k,ty=(innerHeight/2-t.y)/t.k,b=Math.max(0,Math.min(1,w));
+    v.k=nk;v.x=innerWidth/2-(cx+(tx-cx)*b)*nk;v.y=innerHeight/2-(cy+(ty-cy)*b)*nk;
+    if(Math.abs(v.x-t.x)+Math.abs(v.y-t.y)<.3&&Math.abs(v.k/t.k-1)<.0008&&Math.abs(vx)+Math.abs(vy)<.03){Object.assign(v,t);raf=0;z.slow=0}else raf=requestAnimationFrame(step);
+    draw(v)};
+  const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(step)}};
+  const z={v,t,slow:0,by(f,x=innerWidth/2,y=innerHeight/2){const k=Math.max(min,Math.min(max,t.k*f));t.x=x-(x-t.x)*k/t.k;t.y=y-(y-t.y)*k/t.k;t.k=k;go()},
+    box(b,slow,pad){const r=pad||{l:24,r:24,t:84,b:phone()?140:84},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
+    at(x,y,k,sx=innerWidth/2,sy=innerHeight/2){t.k=Math.max(min,Math.min(max,k));t.x=sx-x*t.k;t.y=sy-y*t.k;vx=vy=0;z.slow=190;go()},jump(){Object.assign(v,t);draw(v)},moved:()=>moved,go};
+  el.addEventListener('wheel',e=>{e.preventDefault();z.slow=0;vx=vy=0;if(e.ctrlKey||!e.shiftKey)z.by(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?18:1)))*(e.ctrlKey?.012:.0042)),e.clientX,e.clientY)},{passive:false});
+  let lt=0;
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==1)moved=0;vx=vy=0;z.slow=0;lt=e.timeStamp;if(pts.size==2){const[a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])}el.classList.add('grab')});
+  el.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1],n=pts.size;p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+    if(n==1){t.x+=dx;t.y+=dy;v.x+=dx;v.y+=dy;const dt=Math.max(1,e.timeStamp-lt);lt=e.timeStamp;vx=.6*vx+.4*dx/dt;vy=.6*vy+.4*dy/dt}
+    else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);t.x+=dx/n;t.y+=dy/n;if(d0)z.by(d/d0,(a[0]+b[0])/2,(a[1]+b[1])/2);d0=d;v.x+=dx/n;v.y+=dy/n}go()});
+  const up=e=>{if(!pts.delete(e.pointerId))return;if(e.timeStamp-lt>60)vx=vy=0;if(!pts.size){el.classList.remove('grab');if(calm)vx=vy=0;if(moved<8&&e.type=='pointerup')z.tap?.(document.elementFromPoint(e.clientX,e.clientY),e);go()}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);return z}
+
+/* ---- the fan ---- */
+const kids=i=>[2*i,2*i+1].filter(j=>P[j]),wt=i=>{const k=kids(i);return Math.max(k.reduce((s,j)=>s+wt(j),0),1+Math.max(0,4-G(i))*.9)};
+const SP=104*Math.PI/180,R=g=>g<1?0:g<4?125+(g-1)*135:530+(g-4)*132,A={},L=[];
+const lay=(i,a,b)=>{A[i]=[a,b];const k=kids(i),s=k.reduce((x,j)=>x+wt(j),0);let c=a;for(const j of k){const d=(b-a)*wt(j)/s;lay(j,c,c+d);c+=d}};
+lay(2,-SP,0);lay(3,0,SP);
+const arc=(a,b,r,R1)=>{const p=(t,q)=>(q*Math.sin(t)).toFixed(1)+' '+(-q*Math.cos(t)).toFixed(1),f=b-a>Math.PI?1:0;return`M${p(a,r)}A${r} ${r} 0 ${f} 1 ${p(b,r)}L${p(b,R1)}A${R1} ${R1} 0 ${f} 0 ${p(a,R1)}Z`};
+let lim=13,sel=0;
+function fan(){let s='',tx='';L.length=0;
+  for(const i of ids){if(i<2||G(i)>lim)continue;const g=G(i),[a,b]=A[i],r=R(g),r1=R(g+1),d=arc(a,b,r,r1),gr=P[i].g,m=Math.max(how=='c'?62:20,how=='c'?100-g*3:88-g*5.5)*(gr=='p'||gr=='f'?1:gr=='b'?.72:.62);
+    s+=`<path class="w" data-i="${i}" d="${d}" fill="color-mix(in oklab,var(--${col(i)}) ${m.toFixed(0)}%,var(--bg))"/>`;if(gr=='d')s+=`<path class="w h" data-h="${i}" d="${d}" fill="url(#hatch)"/>`;
+    const am=(a+b)/2,rm=(r+r1)/2,al=(b-a)*r,wd=r1-r,tan=g<3&&al>70,W=(tan?al*.86:wd-14),H=(tan?wd:(b-a)*rm)-6;
+    let nm=P[i].n.split(', ')[0],ln=[nm];const ws=nm.split(' ');
+    if(nm.length>13&&ws.length>1){let best=1e9;for(let c=1;c<ws.length;c++){const x=ws.slice(0,c).join(' '),y=ws.slice(c).join(' '),q=Math.max(x.length,y.length);if(q<best){best=q;ln=[x,y]}}}
+    const y=P[i].y,f=Math.min(g<3?26:19,W/(Math.max(...ln.map(l=>l.length))*.47),H/(ln.length*1.12+(y?.85:0)));
+    let deg=am*180/Math.PI;deg=tan?(Math.abs(deg)>90?deg+180:deg):deg>0?deg-90:deg+90;
+    const tot=ln.length*1.1+(y?.8:0),y0=-tot/2*f+f*.85;
+    tx+=`<text class="t" data-t="${i}" data-f="${f.toFixed(1)}" font-size="${f.toFixed(1)}" transform="translate(${(rm*Math.sin(am)).toFixed(1)} ${(-rm*Math.cos(am)).toFixed(1)})rotate(${deg.toFixed(1)})">${ln.map((l,n)=>`<tspan x="0" y="${(y0+n*f*1.1).toFixed(1)}">${E(l)}</tspan>`).join('')}${y?`<tspan class="y" x="0" y="${(y0+ln.length*f*1.08).toFixed(1)}" font-size="${(f*.62).toFixed(1)}">${E(y)}</tspan>`:''}</text>`}
+  $('fan').innerHTML=s+tx+`<circle r="122" fill="var(--card)" data-i="1"/><text class="t" font-size="46" y="6" style="opacity:1">Bryce</text><text class="t" font-size="16" y="34" style="opacity:1;fill:var(--m)">13 generations</text>`;
+  L.push(...$('fan').querySelectorAll('[data-t]'));mark();T.draw?.()}
+const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.2)/2.4)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}pct(v.k)},.08,5);
+T.draw=()=>{L.forEach(l=>l._o=null);T.go()};
+const box=()=>{let x0=-130,x1=130,y0=-130,y1=130;for(const i of ids)if(i>1&&G(i)<=lim)for(const a of A[i]){const r=R(G(i)+1),x=r*Math.sin(a),y=-r*Math.cos(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{x:x0,y:y0,w:x1-x0,h:y1-y0}};
+const pct=k=>{if(tab=='tree'||tab=='places')$('pct').textContent=Math.round(k*(tab=='tree'?100:25))+'%'};
+T.tap=el=>{const i=+el?.closest?.('[data-i]')?.dataset.i;i?show(i):shut()};
+$('tree').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)return $('tip').classList.remove('on');const i=+e.target.dataset?.i,t=$('tip');t.classList.toggle('on',i>1);if(i>1){t.textContent=P[i].n;t.style.left=e.clientX+'px';t.style.top=e.clientY+'px'}});
+$('tree').addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
+function mark(){const f=$('fan'),h=new Set(sel>1?path(sel):cty?ids.filter(i=>cn(i)==cty):[]);f.classList.toggle('dim',sel>1||!!cty);f.querySelectorAll('.w,[data-t]').forEach(e=>{const i=+(e.dataset.i||e.dataset.h||e.dataset.t);e.classList.toggle('hl',h.has(i));e.classList.toggle('sel',i==sel&&!!e.dataset.i)})}
+function fly(i){if(i<2)return T.box(box());const g=G(i),[a,b]=A[i],r=(R(g)+R(g+1))/2,am=(a+b)/2,pw=phone()?0:Math.min(440,innerWidth*.5);T.at(r*Math.sin(am),-r*Math.cos(am),phone()?.95:1.05,(innerWidth-pw)/2,phone()?innerHeight*.2+30:innerHeight/2)}
+
+/* ---- person panel ---- */
+let seg='Story';
+const evs=ids.flatMap(i=>(P[i].ev||[]).map(e=>({i,y:e[0],t:e[1],p:e[2],g:e[3]}))).sort((a,b)=>a.y-b.y);
+const per=(i,x)=>`<button class="li" data-go="${i}">${av(i)}<span>${E(P[i].n)}<small>${x||rel(i)+(P[i].y?' · '+E(P[i].y):'')}</small></span></button>`;
+const src=n=>{const f=FINDINGS[n];return`<div class="src">${lab(f.g,f.s)} <br>${E(f.c)}${f.q?`<blockquote>${E(f.q)}</blockquote>`:''}<small>${E(f.w)}</small>${f.r?`<details><summary>Others it could be</summary><small>${E(f.r)}</small></details>`:''}<small style="margin-top:6px">${f.u?`<a href="${E(f.u)}">${E(f.src||'Source')}</a>`:E(f.src)}</small></div>`};
+function show(i,keep){sel=i;if(cty){cty='';leg()}if(!keep)seg='Story';if(G(i)>lim){lim=13;gen();fan()}mark();const p=P[i],w=path(i),n={d:0,b:0,p:0,f:0};w.forEach(j=>n[P[j].g]++);const weak=n.d?'d':n.b?'b':n.p?'p':'f',c=i>>1;
+  let b='';if(seg=='Story'){b=`<p>${E(p.s)}</p>`+(p.live||!p.ev?'':`<h3>Life events</h3>`+p.ev.map(e=>`<div class="lf"><time>${e[0]}</time><div>${E(e[1])}<small>${e[2]?E(PLACES[e[2]][0])+' · ':''}${lab(e[3])}</small></div></div>`).join(''))}
+  if(seg=='Family'){const k=kids(i);b=(i>1?`<h3>Child</h3>${per(c)}<p style="margin-top:8px;font-size:14px">This step is graded ${lab(p.g)}.</p>`:'')+(i>1&&P[i^1]?`<h3>Partner</h3>${per(i^1)}`:'')+`<h3>Parents</h3>`+(k.length?k.map(j=>per(j,rel(j)+' · '+lab(P[j].g))).join(''):'<p>Not known yet.</p>')}
+  if(seg=='Sources')b=(p.f||[]).length?p.f.map(src).join(''):`<p>${p.g=='f'||i<2?'Known in the family. No record has been checked for this page yet.':'Nothing beyond the Ancestry tree. No record has been opened.'}</p>`;
+  if(seg=='To check')b=p.todo?p.todo.map(t=>`<div class="src"><b style="font-weight:500">${E(t[0])}</b><br>${E(t[1])}</div>`).join(''):'<p>Nothing specific listed for this person.</p>';
+  $('pb').innerHTML=`<div class="hd">${av(i)}<div><h2>${E(p.n)}</h2><p>${rel(i)}${p.y?' · '+E(p.y):''}</p><p><i style="display:inline-block;width:10px;height:10px;border-radius:9px;background:var(--${cn(i)})"></i> ${cn(i)=='un'?'Country not known yet':COUNTRY[cn(i)]}${basis(i)?', '+basis(i):''}</p></div></div><button class="big" data-fly="${i}">Show in tree</button>`+(i>1?`<details class="way"><summary>${w.length} step${w.length>1?'s':''} to Bryce, weakest link ${lab(weak).replace(GR[weak],GR[weak].toLowerCase())}</summary><ol>${w.map(j=>`<li><span>${E(P[j].n)} to ${E(P[j>>1].n)}</span>${lab(P[j].g)}</li>`).join('')}</ol></details>`:'')+`<div class="seg" role="tablist">${['Story','Family','Sources','To check'].map(s=>`<button role="tab" aria-selected="${s==seg}" data-seg="${s}">${s}</button>`).join('')}</div>${b}`;
+  $('pb').scrollTop=0;$('panel').classList.add('on')}
+function shut(){sel=0;if(cty){cty='';leg()}mark();$('panel').classList.remove('on');document.querySelectorAll('.c.sel').forEach(e=>e.classList.remove('sel'))}
+$('px').onclick=shut;
+
+/* ---- tabs, menus, tools ---- */
+const TABS={tree:'Tree',records:'Records',timeline:'Timeline',places:'Places',summary:'Summary'},SUB={records:['Gallery','Index'],timeline:['Stories','All events'],places:['Britain & Ireland','Australia','Everywhere']},on={records:0,timeline:0,places:0};let tab='tree';
+$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-tab="${k}">${v}</button>`).join('');
+function open(k,quiet){if(!TABS[k])k='tree';if(k!=tab)shut();tab=k;for(const t in TABS)$(t).classList.toggle('on',t==k);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==k));$('tip').classList.remove('on');
+  $('tools').hidden=k!='tree'&&k!='places';$('gw').hidden=k!='tree';sub();if(k=='places'){if(!M.set){M.set=1;view(0);M.jump()}else M.go()}if(k=='tree')T.go();if(!quiet&&location.hash.slice(1)!=k)history.replaceState(null,'','#'+k)}
+function sub(){const s=SUB[tab];$('sub').hidden=!s;$('leg').hidden=tab!='tree'||how!='c';if(s)$('sub').innerHTML=s.map((x,n)=>`<button data-sub="${n}" aria-pressed="${on[tab]==n}">${E(x)}</button>`).join('')}
+const setSub=n=>{on[tab]=n;sub();if(tab=='records'){$('gal').hidden=n==1;$('idx').hidden=n==0}if(tab=='timeline'){$('tl').hidden=n==1;$('te').hidden=n==0}if(tab=='places')view(n)};
+const gen=()=>$('gb').innerHTML=(lim>12?'13 generations':lim+' generations')+' <span style="font-size:11px">▾</span>';gen();
+let mn;const menu=(btn,html,up)=>{if(mn){const same=mn.b==btn;mn.remove();mn=null;if(same)return}mn=document.createElement('div');mn.b=btn;mn.className='menu';mn.innerHTML=html;document.body.append(mn);const r=btn.getBoundingClientRect(),w=mn.offsetWidth;mn.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';mn.style[up?'bottom':'top']=(up?innerHeight-r.top+12:r.bottom+12)+'px'};
+$('gb').onclick=e=>{e.stopPropagation();menu($('gb'),[3,5,7,9,13].map(n=>`<button data-gen="${n}" aria-checked="${n==lim}">${n==13?'All 13':n} generations</button>`).join(''),1)};
+const sw=(h,m)=>`<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="color-mix(in oklab,var(--sand) ${m}%,var(--bg))"/>${h?'<rect width="30" height="20" fill="url(#hatch)"/>':''}</svg>`;
+$('hb').onclick=e=>{e.stopPropagation();menu($('hb'),`<div class="key"><b style="font-weight:500">How each wedge is shaded</b><div>${sw(0,85)}<span>Proven, or known in the family</span></div><div>${sw(0,42)}<span>Probable</span></div><div>${sw(1,60)}<span>Doubtful, no record yet</span></div><div><i style="--c:var(--un);margin-top:5px"></i><span>Grey: country not known yet</span></div></div><button data-how="${how=='c'?'l':'c'}">Colour by ${how=='c'?'family line':'country'}</button><button data-list="1">List of everyone</button><button data-tab="summary">How sure are we?</button>`)};
+$('zi').onclick=()=>cur().by(1.5);$('zo').onclick=()=>cur().by(1/1.5);$('fit').onclick=()=>{shut();tab=='tree'?T.box(box()):view(2)};
+const cur=()=>tab=='places'?M:T;
+const leg=()=>$('leg').innerHTML=Object.keys(COUNTRY).filter(k=>k!='un').map(k=>`<button data-cty="${k}" aria-pressed="${cty==k}"><i style="--c:var(--${k})"></i>${COUNTRY[k]}</button>`).join('');leg();
+function find(q){q=q.trim().toLowerCase();const hit=i=>{const p=P[i],hay=(COUNTRY[cn(i)]+' '+p.n+' '+p.y+' '+rel(i)+' '+(p.live?'':(p.ev||[]).map(e=>e[0]+' '+(e[2]?PLACES[e[2]][0]:'')).join(' '))).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w))};const a=ids.filter(hit);$('sr').innerHTML=a.map(i=>per(i)).join('')||'<p style="padding:14px 6px">No one matches that.</p>'}
+const ask=()=>{$('sq').hidden=0;$('si').value='';find('');$('si').focus()};$('fb').onclick=ask;$('si').oninput=e=>find(e.target.value);$('sq').onclick=e=>{if(e.target==$('sq'))$('sq').hidden=1};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-fly],[data-seg],[data-tab],[data-sub],[data-gen],[data-list],[data-rec],[data-rf],[data-step],[data-cty],[data-how]');if(mn&&!mn.contains(e.target)){mn.remove();mn=null}if(!b)return;const d=b.dataset;
+  if(mn&&mn.contains(b)){mn.remove();mn=null}
+  if(d.go){$('sq').hidden=1;$('view').hidden=1;show(+d.go);if(tab=='tree')fly(+d.go)}else if(d.fly){const i=+d.fly;open('tree');show(i,1);fly(i)}else if(d.seg){seg=d.seg;show(sel,1)}else if(d.tab)open(d.tab);else if(d.sub)setSub(+d.sub);else if(d.gen){lim=+d.gen;gen();shut();fan();T.box(box())}else if(d.list)ask();else if(d.cty){const k=cty==d.cty?'':d.cty;shut();cty=k;leg();mark();if(k)T.box(box())}else if(d.how){how=d.how;cty='';leg();open('tree');fan()}else if(d.rec)rec(+d.rec);else if(d.rf){rf=d.rf;recs()}else if(d.step)d.step=='x'?$('view').hidden=1:rec((ri+ +d.step+FINDINGS.length)%FINDINGS.length)});
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();ask()}if(e.key=='Escape'){if(!$('view').hidden)$('view').hidden=1;else if(!$('sq').hidden)$('sq').hidden=1;else shut()}if(!$('view').hidden){if(e.key=='ArrowLeft')rec((ri+FINDINGS.length-1)%FINDINGS.length);if(e.key=='ArrowRight')rec((ri+1)%FINDINGS.length);return}if(e.target.matches('input')||tab!='tree'&&tab!='places')return;const c=cur(),m={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]}[e.key];if(m){c.t.x+=m[0];c.t.y+=m[1];c.go()}if(e.key=='+'||e.key=='=')c.by(1.4);if(e.key=='-')c.by(1/1.4)});
+
+/* ---- records ---- */
+let rf='p',ri=0;const owner=FINDINGS.map((f,n)=>ids.filter(i=>(P[i].f||[]).includes(n)));
+function recs(){const cnt=g=>FINDINGS.filter(f=>f.g==g).length;$('rf').innerHTML=[['p','Proven'],['b','Probable'],['d','Doubtful'],['a','All']].map(([k,v])=>`<button data-rf="${k}" aria-pressed="${rf==k}">${v} ${k=='a'?FINDINGS.length:cnt(k)}</button>`).join('');
+  const a=FINDINGS.map((f,n)=>[f,n]).filter(([f])=>rf=='a'||f.g==rf);
+  $('gal').innerHTML=a.map(([f,n])=>`<button class="slip ${n%3==1?'old':''}" style="--a:${((n*37%11)-5)*.13}deg" data-rec="${n}">${E(((f.q||f.c).length>190?(f.q||f.c).slice(0,190).replace(/\s\S*$/,'')+'…':f.q||f.c))}<small>${E(f.h)}<br>${lab(f.g)}</small></button>`).join('');
+  $('idx').innerHTML=a.map(([f,n])=>`<button class="row" data-rec="${n}"><b>${E(f.h)}</b>${lab(f.g)}<span>${E(f.c)}</span></button>`).join('')}
+function rec(n){ri=n;const f=FINDINGS[n],v=$('view');v.hidden=0;v.innerHTML=`<span class="no">${String(n+1).padStart(3,'0')} / ${FINDINGS.length}</span><div class="bt"><button data-step="-1" aria-label="Previous">‹</button><button data-step="1" aria-label="Next">›</button><button data-step="x" aria-label="Close">×</button></div><div><div class="pg"><blockquote>${f.q?E(f.q):E(f.c)}</blockquote></div><div class="in"><small>${E(f.b)}</small><h2>${E(f.h)}</h2><p>${lab(f.g,f.s)}</p><p>${E(f.c)}</p><p>${E(f.w)}</p>${f.r?`<p>Others it could be: ${E(f.r)}</p>`:''}<p>${f.u?`<a href="${E(f.u)}">${E(f.src||'Open the source')}</a>`:E(f.src)}</p><div class="who">${owner[n].map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div></div></div>`;v.scrollTop=0}
+recs();
+
+/* ---- timeline ---- */
+const ST=[['1698','A wedding at Walford','Richard Bradley and Elizabeth Hayes, both of Ruardean, married across the river at Walford on 10 May. A daughter Sarah was baptised that July. She probably grew up to marry Samuel Yearsley.',[770,771,385],'b'],
+['1702','A baptism at Ruardean','On 14 June John and Sarah Yearsley had their son Samuel baptised at Ruardean, in the Forest of Dean. The register is badly damaged, and this is as far back as the Yearsley name can be followed with any confidence.',[768,769,384],'b'],
+['1711','Thirty pounds for the Little House','Richard Noakes the elder and his wife Eleanor sold a house at Hanley Castle to John Jones. They were real people. Whether their son went to London and became our William is the oldest open question in the tree.',[1024,1025],'p'],
+['1737','The blacksmith’s daughters','James Browne of Plumpton made his will on 28 November, naming four daughters: Elizabeth, Anne, Mary and Sarah. Mary married a London silversmith called James Noakes, and in 1761 the property came down to the sisters.',[514,257,256],'p'],
+['1751','“Daughter of James Brown of Plumton in Sussex”','James Noakes was born in St Sepulchre’s parish on 20 November. His certificate, lodged with London’s dissenters, names his mother’s father and his village. It ties the London silversmith to the Sussex blacksmith in one line.',[128,256,257,514],'p'],
+['1791','Born in Houndsditch','On 6 November the watchmaker’s wife Susannah had a son, George. His certificate names her father too: Stephen Newman, who wasn’t in the tree until now.',[128,129,258,64],'p'],
+['1793','Alive after all','The tree has Mary Noakes dying in 1784. On 5 February 1793 she signed a deed as a widow of Hoxton Square, making property over to her son William, a watchmaker.',[257],'p'],
+['1797','Both could sign','Stephen Yearsley married Mary Brace at Ruardean on 4 January, and both signed the register. Fifty years on he was buried in Dorchester, where his son James kept the Antelope Inn.',[96,97],'p'],
+['1818','The watchmaker of Bishopsgate','James Noakes, aged 66, of Bishopsgate Street, was buried at St Helen’s on 2 August. A James Noakes made watches at 24 Bishopsgate Street Within until that same year.',[128],'p'],
+['1841','The Mary Nixon','Francis and Margaret Gough, both 23, landed at Port Phillip on 30 November. The ship had left London in July and called at Cork. He was a labourer from Galway, she a housemaid from Clare.',[104,105],'p'],
+['1847','Two hundred pounds for Lucretia','William Salway made his will on New Year’s Day at Eastington Farm, on the cliffs at Worth Matravers. He had eight children to provide for. Lucretia got £200, and later married the landlord of the Red Lion.',[98,49],'p'],
+['1851','Susan, aged 94','In the cottage of a labouring widow at Stapehill, the census found her mother Susan Lockyer, 94, “formerly laundress”, born at East Orchard about 1757.',[101,203],'p'],
+['1852','Landlord of the Red Lion','Cornelius Yearsley, a Forest of Dean farmer’s son, was running the Red Lion in Wareham, with a brewing and wine business alongside. He was still there nearly thirty years later.',[48,49],'p'],
+['1856','Married at Ipswich','Henry Ford and Caroline Smith married at Ipswich, before Queensland was a colony of its own. They went south to Cowra, where Caroline died at about 40.',[36,37],'p'],
+['1857','A goldfields family','William Caroghan married Elisabeth McDonald in Victoria. Their daughter Rachel was born at Fryers Creek the same year. Over fourteen years the clerks spelt their name four different ways, and never as Kerrigan.',[106,107,53],'p'],
+['1871','While the mariner was away','Sarah Ann Noakes, 45, was at home in Everton with six children. The fourth was Thomas, aged 9, who would take the name to Australia.',[33,16,32],'p'],
+['1877','The gamekeeper’s daughter','Mary Eliza Candy was baptised at Corfe Castle on 4 March. Her father George kept game on the Encombe estate, on the Purbeck coast.',[25,50,51],'p'],
+['1881','The old sailor marries again','At 59, the widowed mariner Thomas Noakes married Ann Jane Morrison, 24. The register asked for his father, and he gave George Noakes, tallow chandler, deceased.',[32,64],'p'],
+['1883','Walton-on-the-Hill','Thomas Noakes married Mary Seavor at St Mary’s. Within ten years they were in Ballina. When Mary died in Sydney in 1911, their house was called “Walton”.',[16,17],'p'],
+['1911','Bert at the Red Lion','The census found Herbert Yearsley, 4, living in the hotel with his parents, his brother, a governess and the staff. His father had married at 43, and died five years after this.',[12,24,25],'p'],
+['1919','Miss Ford, not Miss Thompson','Robert Noakes’s marriage at Auburn was registered, two years after his brother Jack was killed in France. His bride was Esther Caroline Dorothea Ford. The tree had given her another woman’s name and parents.',[8,9],'p']];
+$('tl').innerHTML=ST.map(([y,h,p,w,g])=>`<div class="st"><time>${y}</time><div><h2>${E(h)}</h2><p>${E(p)}</p><div class="who">${w.map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div><small>${lab(g)}</small></div></div>`).join('');
+$('te').innerHTML=evs.map(e=>`<button class="ev" data-go="${e.i}"><time>${e.y}</time><div>${E(P[e.i].n)}: ${E(e.t[0].toLowerCase()+e.t.slice(1))}</div><span>${e.p?E(PLACES[e.p][0])+' · ':''}${lab(e.g)}</span></button>`).join('');
+
+/* ---- map ---- */
+document.querySelector('#land path').setAttribute('d',LAND);
+const my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI,XY=k=>[60*(PLACES[k][2]+25),60*(my(72)-my(PLACES[k][1]))],at={};
+for(const e of evs)if(e.p)(at[e.p]??=[]).push(e);
+let cl=[];const M=pan($('places'),v=>{$('land').setAttribute('transform',`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)})scale(${v.k.toFixed(4)})`);
+  const a=Object.keys(at).map(k=>{const[x,y]=XY(k);return{x:x*v.k+v.x,y:y*v.k+v.y,ks:[k],n:at[k].length}}).sort((p,q)=>q.n-p.n);cl=[];for(const p of a){const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<44);if(c){c.ks.push(...p.ks);c.n+=p.n}else cl.push(p)}
+  $('pins').innerHTML=cl.map((c,n)=>{const r=9+Math.min(10,Math.sqrt(c.n)*2.1),l=PLACES[c.ks[0]][0].split(/,| \(| and /)[0]+(c.ks.length>1?' +'+(c.ks.length-1):''),ok=c.ks.some(k=>at[k].some(e=>e.g!='d'));return`<g class="c ${ok?'':'weak'} ${M_sel==c.ks[0]?'sel':''}" data-c="${n}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="${r.toFixed(1)}"/><circle r="22" style="fill:transparent;stroke:none"/><text class="ct" y="4">${c.n}</text><text class="nm" y="${(r+15).toFixed(0)}">${E(l)}</text></g>`}).join('');pct(v.k)},.03,60);
+let M_sel='';
+const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-42,180,58)][n],220)};
+M.tap=el=>{const c=cl[el?.closest?.('.c')?.dataset.c];if(!c){M_sel='';return shut()}if(c.ks.length>1&&M.v.k<9){const p=c.ks.map(XY),x=p.map(a=>a[0]),y=p.map(a=>a[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(Math.max(w,h)>1.5)return M.box({x:Math.min(...x)-w*.3-1,y:Math.min(...y)-h*.3-1,w:w*1.6+2,h:h*1.6+2},200)}
+  M_sel=c.ks[0];M.go();const es=c.ks.flatMap(k=>at[k]).sort((a,b)=>a.y-b.y),by={};es.forEach(e=>(by[e.i]??=[]).push(e));const n=Object.keys(by).length;
+  $('pb').innerHTML=`<h2 style="font-size:29px">${c.ks.map(k=>E(PLACES[k][0])).join('; ')}</h2><p style="color:var(--m);margin-top:6px">${n} ${n>1?'people':'person'} · ${es.length} event${es.length>1?'s':''} · ${es[0].y}${es.length>1&&es.at(-1).y!=es[0].y?' to '+es.at(-1).y:''}</p>`+Object.entries(by).map(([i,v])=>`<h3 style="margin:14px 0 0">${per(+i)}</h3>${v.map(e=>`<div class="lf"><time>${e.y}</time><div>${E(e.t)}<small>${lab(e.g)}</small></div></div>`).join('')}`).join('');$('pb').scrollTop=0;$('panel').classList.add('on')};
+
+/* ---- summary ---- */
+const cg=g=>ids.filter(i=>P[i].g==g).length;$('tally').textContent=`Of ${ids.length-1} parent links, ${cg('p')} are proven, ${cg('b')} probable, ${cg('d')} doubtful and ${cg('f')} known in the family.`;
+$('dna').innerHTML=[['Central Scotland and Northern Ireland',21,'green'],['Southern Wales',20,'green'],['Connacht, Ireland',10,'green'],['Leinster, Ireland',5,'green'],['Munster, Ireland',3,'green'],['Hebrides and Isle of Man',2,'green'],['South-east England',14,'sand'],['West Midlands',8,'sand'],['Cornwall',7,'sand'],['East Midlands',4,'sand'],['North-west Germany',6,'blue']].map(([n,v,c])=>`<div><span>${n}</span><i style="width:${v/21*100}%;background:var(--${c})"></i><b>${v}%</b></div>`).join('');
+const hs=[...document.querySelectorAll('#sum h1,#sum h2')];$('tick').innerHTML=hs.map((h,n)=>`<a href="#summary" data-n="${n}" aria-label="${E(h.textContent)}"></a>`).join('');$('tick').onclick=e=>{const n=e.target.dataset.n;if(n){e.preventDefault();hs[n].scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
+const spy=()=>{let c=0;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<innerHeight*.5)c=n});[...$('tick').children].forEach((a,n)=>a.classList.toggle('on',n==c))};$('summary').addEventListener('scroll',spy,{passive:true});spy();
+
+fan();T.box(box());T.jump();open(location.hash.slice(1)||'tree',1);
+if(tab=='tree'&&innerWidth<700&&!calm)setTimeout(()=>{if(!T.moved()&&!sel&&tab=='tree'){T.at(0,-330,.44,innerWidth/2,innerHeight*.5);T.slow=420}},1100);
+addEventListener('hashchange',()=>open(location.hash.slice(1),1));let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box())}M.go()});
+}
