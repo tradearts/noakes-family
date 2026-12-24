@@ -2,10 +2,16 @@
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=()=>innerWidth<=600;
 const ids=Object.keys(P).map(Number),G=i=>31-Math.clz32(i),GR={p:'Proven',b:'Probable',d:'Doubtful',f:'Family'};
 const ini=n=>n.replace(/[^A-Za-z ,]/g,'').split(',')[0].split(' ').filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i==0||i==a.length-1).join('');
-const side=i=>{while(i>15)i>>=1;return{8:'sand',4:'sand',2:'sand',9:'green',5:'grey',12:'blue',6:'blue',3:'blue',13:'rose',7:'grey'}[i]||'grey'};
+const side=i=>{while(i>15)i>>=1;return{8:'sand',4:'sand',2:'sand',9:'green',5:'nz',10:'nz',11:'nz',12:'blue',6:'blue',3:'blue',13:'rose',7:'grey'}[i]||'grey'};
 let how='c',cty='';const cn=i=>{for(const k in FROM)if(FROM[k].includes(i))return k;return'en'},col=i=>how=='c'?cn(i):side(i);
 const basis=i=>{const p=P[i],b=(p.ev||[]).find(e=>/^(Born|Baptised)/.test(e[1]));return p.live||i==1||cn(i)=='un'?'':b?({p:'recorded',b:'probable',d:'by the tree, not proven',f:'known in the family'})[b[3]]:'from where the family lived'};
 const rel=i=>{const g=G(i),m=i%2?'mother':'father';if(!g)return'You';if(g==1)return m[0].toUpperCase()+m.slice(1);if(g==2)return'Grand'+m;if(g==3)return'Great-grand'+m;const n=g-2,s=n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th';return n+s+' great-grand'+m};
+const pl=(...k)=>ids.filter(i=>!P[i].live&&(P[i].ev||[]).some(e=>k.includes(e[2]))),cf=k=>ids.filter(i=>i>1&&!P[i].live&&cn(i)==k),has=a=>a.filter(i=>P[i]);
+let grp=null;const GP=[['Getting here',[['First of their line in Australia','Arrivals, 1830s to 1922',has([12,16,17,22,26,36,37,39,41,46,54,77,80,81,83,104,105,106,107,110,111])],['Born in Australia','Or settled here, where no birthplace is known',cf('au')]]],
+['Where they came from',[['Dorset','Wareham, Corfe Castle, Worth Matravers',pl('wareham','corfe','hampreston','kinson','morden','orchard','worth','maiden','chilfrome','toller','cattistock','dorchester')],['Forest of Dean','Ruardean and Walford',pl('ruardean','walford')],['London','From 1751',pl('london','southwark')],['Liverpool','Everton and Walton',pl('liverpool','walton','liverpool2')],['Ireland','',cf('ie')],['Scotland','',cf('sc')]]],
+['What they did',[['Innkeepers','The Red Lion, the Railway Hotel and more',has([24,48,102,392])],['Craftsmen','Silver, watches, candles, iron, wood, shoes',has([64,68,128,204,256,514,1028])],['Soldiers','India to France',has([8,12,160])]]],
+['How sure we are',[['Proven all the way to Bryce','No probable or doubtful steps',ids.filter(i=>{for(let j=i;j>1;j>>=1)if(!'pf'.includes(P[j].g))return 0;return i>1})],['Still to research','Has a next step to check',ids.filter(i=>P[i].todo)]]]];
+const lit=()=>new Set(cty?ids.filter(i=>cn(i)==cty):grp?grp[2]:[]);
 const path=i=>{const a=[];for(;i>1;i>>=1)a.push(i);return a};
 const lab=(g,s)=>{s=(s||'').replace(/^(Proven|Probable|Doubtful)(: )?/,'');return`<span class="g ${g}">${GR[g]}${s?': '+E(s):''}</span>`};
 const av=i=>`<span class="av" style="--c:var(--${col(i)})">${P[i].unk?'?':E(ini(P[i].n))}</span>`;
@@ -54,14 +60,14 @@ function fan(){let s='',tx='';L.length=0;
     tx+=`<text class="t" data-t="${i}" data-f="${f.toFixed(1)}" font-size="${f.toFixed(1)}" transform="translate(${(rm*Math.sin(am)).toFixed(1)} ${(-rm*Math.cos(am)).toFixed(1)})rotate(${deg.toFixed(1)})">${ln.map((l,n)=>`<tspan x="0" y="${(y0+n*f*1.1).toFixed(1)}">${E(l)}</tspan>`).join('')}${y?`<tspan class="y" x="0" y="${(y0+ln.length*f*1.08).toFixed(1)}" font-size="${(f*.62).toFixed(1)}">${E(y)}</tspan>`:''}</text>`}
   $('fan').innerHTML=s+tx+`<circle r="122" fill="var(--card)" data-i="1"/><text class="t" font-size="46" y="6" style="opacity:1">Bryce</text><text class="t" font-size="16" y="34" style="opacity:1;fill:var(--m)">13 generations</text>`;
   L.push(...$('fan').querySelectorAll('[data-t]'));mark();T.draw?.()}
-const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.2)/2.4)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}pct(v.k)},.08,5);
+const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.2)/2.4)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}if(tab=='tree')pct(v.k)},.08,5);
 T.draw=()=>{L.forEach(l=>l._o=null);T.go()};
 const box=()=>{let x0=-130,x1=130,y0=-130,y1=130;for(const i of ids)if(i>1&&G(i)<=lim)for(const a of A[i]){const r=R(G(i)+1),x=r*Math.sin(a),y=-r*Math.cos(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{x:x0,y:y0,w:x1-x0,h:y1-y0}};
-const pct=k=>{if(tab=='tree'||tab=='places')$('pct').textContent=Math.round(k*(tab=='tree'?100:25))+'%'};
+const pct=k=>{if(tab=='tree'||tab=='places'||lives())$('pct').textContent=Math.round(k*(tab=='places'?25:100))+'%'};
 T.tap=el=>{const i=+el?.closest?.('[data-i]')?.dataset.i;i?show(i):shut()};
 $('tree').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)return $('tip').classList.remove('on');const i=+e.target.dataset?.i,t=$('tip');t.classList.toggle('on',i>1);if(i>1){t.textContent=P[i].n;t.style.left=e.clientX+'px';t.style.top=e.clientY+'px'}});
 $('tree').addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
-function mark(){const f=$('fan'),h=new Set(sel>1?path(sel):cty?ids.filter(i=>cn(i)==cty):[]);f.classList.toggle('dim',sel>1||!!cty);f.querySelectorAll('.w,[data-t]').forEach(e=>{const i=+(e.dataset.i||e.dataset.h||e.dataset.t);e.classList.toggle('hl',h.has(i));e.classList.toggle('sel',i==sel&&!!e.dataset.i)})}
+function mark(){const f=$('fan'),h=sel>1?new Set(path(sel)):lit();f.classList.toggle('dim',sel>1||!!cty||!!grp);f.querySelectorAll('.w,[data-t]').forEach(e=>{const i=+(e.dataset.i||e.dataset.h||e.dataset.t);e.classList.toggle('hl',h.has(i));e.classList.toggle('sel',i==sel&&!!e.dataset.i)});lmark()}
 function fly(i){if(i<2)return T.box(box());const g=G(i),[a,b]=A[i],r=(R(g)+R(g+1))/2,am=(a+b)/2,pw=phone()?0:Math.min(440,innerWidth*.5);T.at(r*Math.sin(am),-r*Math.cos(am),phone()?.95:1.05,(innerWidth-pw)/2,phone()?innerHeight*.2+30:innerHeight/2)}
 
 /* ---- person panel ---- */
@@ -80,26 +86,29 @@ function shut(){sel=0;if(cty){cty='';leg()}mark();$('panel').classList.remove('o
 $('px').onclick=shut;
 
 /* ---- tabs, menus, tools ---- */
-const TABS={tree:'Tree',records:'Records',timeline:'Timeline',places:'Places',summary:'Summary'},SUB={records:['Gallery','Index'],timeline:['Stories','All events'],places:['Britain & Ireland','Australia','Everywhere']},on={records:0,timeline:0,places:0};let tab='tree';
+const TABS={tree:'Tree',records:'Records',timeline:'Timeline',places:'Places',summary:'Summary'},SUB={records:['Gallery','Index'],timeline:['Stories','Lives','All events'],places:['Britain & Ireland','Australia','Everywhere']},on={records:0,timeline:0,places:0};let tab='tree';
 $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-tab="${k}">${v}</button>`).join('');
 function open(k,quiet){if(!TABS[k])k='tree';if(k!=tab)shut();tab=k;for(const t in TABS)$(t).classList.toggle('on',t==k);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==k));$('tip').classList.remove('on');
-  $('tools').hidden=k!='tree'&&k!='places';$('gw').hidden=k!='tree';sub();if(k=='places'){if(!M.set){M.set=1;view(0);M.jump()}else M.go()}if(k=='tree')T.go();if(!quiet&&location.hash.slice(1)!=k)history.replaceState(null,'','#'+k)}
-function sub(){const s=SUB[tab];$('sub').hidden=!s;$('leg').hidden=tab!='tree'||how!='c';if(s)$('sub').innerHTML=s.map((x,n)=>`<button data-sub="${n}" aria-pressed="${on[tab]==n}">${E(x)}</button>`).join('')}
-const setSub=n=>{on[tab]=n;sub();if(tab=='records'){$('gal').hidden=n==1;$('idx').hidden=n==0}if(tab=='timeline'){$('tl').hidden=n==1;$('te').hidden=n==0}if(tab=='places')view(n)};
+  $('tools').hidden=k!='tree'&&k!='places'&&!lives();$('yr').hidden=k!='places';if(k!='places')stop();if(lives())lset();$('gw').hidden=k!='tree';sub();if(k=='places'){if(!M.set){M.set=1;view(0);M.jump()}else M.go()}if(k=='tree')T.go();if(!quiet&&location.hash.slice(1)!=k)history.replaceState(null,'','#'+k)}
+function sub(){const s=SUB[tab];$('sub').hidden=!s;$('leg').classList.toggle('low',!!grp&&tab!='tree');document.body.classList.toggle('gp',!!grp);$('leg').hidden=!grp&&(tab!='tree'||how!='c')||!!grp&&(tab=='records'||tab=='summary');if(s)$('sub').innerHTML=s.map((x,n)=>`<button data-sub="${n}" aria-pressed="${on[tab]==n}">${E(x)}</button>`).join('')}
+const setSub=n=>{on[tab]=n;sub();if(tab=='records'){$('gal').hidden=n==1;$('idx').hidden=n==0}if(tab=='timeline'){$('tl').hidden=n!=0;$('lv').hidden=n!=1;$('te').hidden=n!=2;$('tools').hidden=n!=1;$('gw').hidden=true;$('timeline').scrollTop=0;if(n==1)lset()}if(tab=='places')view(n)};
 const gen=()=>$('gb').innerHTML=(lim>12?'13 generations':lim+' generations')+' <span style="font-size:11px">▾</span>';gen();
 let mn;const menu=(btn,html,up)=>{if(mn){const same=mn.b==btn;mn.remove();mn=null;if(same)return}mn=document.createElement('div');mn.b=btn;mn.className='menu';mn.innerHTML=html;document.body.append(mn);const r=btn.getBoundingClientRect(),w=mn.offsetWidth;mn.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';mn.style[up?'bottom':'top']=(up?innerHeight-r.top+12:r.bottom+12)+'px'};
 $('gb').onclick=e=>{e.stopPropagation();menu($('gb'),[3,5,7,9,13].map(n=>`<button data-gen="${n}" aria-checked="${n==lim}">${n==13?'All 13':n} generations</button>`).join(''),1)};
 const sw=(h,m)=>`<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="color-mix(in oklab,var(--sand) ${m}%,var(--bg))"/>${h?'<rect width="30" height="20" fill="url(#hatch)"/>':''}</svg>`;
 $('hb').onclick=e=>{e.stopPropagation();menu($('hb'),`<div class="key"><b style="font-weight:500">How each wedge is shaded</b><div>${sw(0,85)}<span>Proven, or known in the family</span></div><div>${sw(0,42)}<span>Probable</span></div><div>${sw(1,60)}<span>Doubtful, no record yet</span></div><div><i style="--c:var(--un);margin-top:5px"></i><span>Grey: country not known yet</span></div></div><button data-how="${how=='c'?'l':'c'}">Colour by ${how=='c'?'family line':'country'}</button><button data-list="1">List of everyone</button><button data-tab="summary">How sure are we?</button>`)};
-$('zi').onclick=()=>cur().by(1.5);$('zo').onclick=()=>cur().by(1/1.5);$('fit').onclick=()=>{shut();tab=='tree'?T.box(box()):view(2)};
-const cur=()=>tab=='places'?M:T;
-const leg=()=>$('leg').innerHTML=Object.keys(COUNTRY).filter(k=>k!='un').map(k=>`<button data-cty="${k}" aria-pressed="${cty==k}"><i style="--c:var(--${k})"></i>${COUNTRY[k]}</button>`).join('');leg();
+$('zi').onclick=()=>cur().by(1.5);$('zo').onclick=()=>cur().by(1/1.5);$('fit').onclick=()=>{shut();tab=='tree'?T.box(box()):lives()?V.box(LB,0,LP()):view(2)};
+const cur=()=>tab=='places'?M:lives()?V:T;
+const leg=()=>$('leg').innerHTML=grp?`<button data-gx="1" aria-label="Clear group">${E(grp[0])}, ${grp[2].length} <span style="font-size:17px">×</span></button>`:Object.keys(COUNTRY).filter(k=>k!='un').map(k=>`<button data-cty="${k}" aria-pressed="${cty==k}"><i style="--c:var(--${k})"></i>${COUNTRY[k]}</button>`).join('');leg();
 function find(q){q=q.trim().toLowerCase();const hit=i=>{const p=P[i],hay=(COUNTRY[cn(i)]+' '+p.n+' '+p.y+' '+rel(i)+' '+(p.live?'':(p.ev||[]).map(e=>e[0]+' '+(e[2]?PLACES[e[2]][0]:'')).join(' '))).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w))};const a=ids.filter(hit);$('sr').innerHTML=a.map(i=>per(i)).join('')||'<p style="padding:14px 6px">No one matches that.</p>'}
 const ask=()=>{$('sq').hidden=0;$('si').value='';find('');$('si').focus()};$('fb').onclick=ask;$('si').oninput=e=>find(e.target.value);$('sq').onclick=e=>{if(e.target==$('sq'))$('sq').hidden=1};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-fly],[data-seg],[data-tab],[data-sub],[data-gen],[data-list],[data-rec],[data-rf],[data-step],[data-cty],[data-how]');if(mn&&!mn.contains(e.target)){mn.remove();mn=null}if(!b)return;const d=b.dataset;
+$('grb').onclick=e=>{e.stopPropagation();menu($('grb'),'<div class="gl">'+GP.map(([t,g],x)=>`<b>${t}</b>`+g.map((k,y)=>`<button data-gp="${x}.${y}" aria-checked="${grp==k}"><span>${E(k[0])}${k[1]?`<small>${E(k[1])}</small>`:''}</span><i>${k[2].length}</i></button>`).join('')).join('')+'</div>')};
+const setG=g=>{grp=g;shut();leg();sub();mark();if(g){if(tab=='records'||tab=='summary')open('tree');if(tab=='timeline'&&!lives())setSub(1);if(tab=='tree')T.box(box())}if(lives())V.box(LB,0,LP());M.go()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gp],[data-gx],[data-go],[data-fly],[data-seg],[data-tab],[data-sub],[data-gen],[data-list],[data-rec],[data-rf],[data-step],[data-cty],[data-how]');if(mn&&!mn.contains(e.target)){mn.remove();mn=null}if(!b)return;const d=b.dataset;
   if(mn&&mn.contains(b)){mn.remove();mn=null}
-  if(d.go){$('sq').hidden=1;$('view').hidden=1;show(+d.go);if(tab=='tree')fly(+d.go)}else if(d.fly){const i=+d.fly;open('tree');show(i,1);fly(i)}else if(d.seg){seg=d.seg;show(sel,1)}else if(d.tab)open(d.tab);else if(d.sub)setSub(+d.sub);else if(d.gen){lim=+d.gen;gen();shut();fan();T.box(box())}else if(d.list)ask();else if(d.cty){const k=cty==d.cty?'':d.cty;shut();cty=k;leg();mark();if(k)T.box(box())}else if(d.how){how=d.how;cty='';leg();open('tree');fan()}else if(d.rec)rec(+d.rec);else if(d.rf){rf=d.rf;recs()}else if(d.step)d.step=='x'?$('view').hidden=1:rec((ri+ +d.step+FINDINGS.length)%FINDINGS.length)});
-addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();ask()}if(e.key=='Escape'){if(!$('view').hidden)$('view').hidden=1;else if(!$('sq').hidden)$('sq').hidden=1;else shut()}if(!$('view').hidden){if(e.key=='ArrowLeft')rec((ri+FINDINGS.length-1)%FINDINGS.length);if(e.key=='ArrowRight')rec((ri+1)%FINDINGS.length);return}if(e.target.matches('input')||tab!='tree'&&tab!='places')return;const c=cur(),m={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]}[e.key];if(m){c.t.x+=m[0];c.t.y+=m[1];c.go()}if(e.key=='+'||e.key=='=')c.by(1.4);if(e.key=='-')c.by(1/1.4)});
+  if(d.gp){const[x,y]=d.gp.split('.');return setG(GP[x][1][y])}if(d.gx)return setG(null);
+  if(d.go){$('sq').hidden=1;$('view').hidden=1;show(+d.go);if(tab=='tree')fly(+d.go)}else if(d.fly){const i=+d.fly;open('tree');show(i,1);fly(i)}else if(d.seg){seg=d.seg;show(sel,1)}else if(d.tab)open(d.tab);else if(d.sub)setSub(+d.sub);else if(d.gen){lim=+d.gen;gen();shut();fan();T.box(box())}else if(d.list)ask();else if(d.cty){grp=null;const k=cty==d.cty?'':d.cty;shut();cty=k;leg();mark();if(k)T.box(box())}else if(d.how){how=d.how;cty='';grp=null;leg();open('tree');fan()}else if(d.rec)rec(+d.rec);else if(d.rf){rf=d.rf;recs()}else if(d.step)d.step=='x'?$('view').hidden=1:rec((ri+ +d.step+FINDINGS.length)%FINDINGS.length)});
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();ask()}if(e.key=='Escape'){if(!$('view').hidden)$('view').hidden=1;else if(!$('sq').hidden)$('sq').hidden=1;else shut()}if(!$('view').hidden){if(e.key=='ArrowLeft')rec((ri+FINDINGS.length-1)%FINDINGS.length);if(e.key=='ArrowRight')rec((ri+1)%FINDINGS.length);return}if(e.target.matches('input')||tab!='tree'&&tab!='places'&&!lives())return;const c=cur(),m={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]}[e.key];if(m){c.t.x+=m[0];c.t.y+=m[1];c.go()}if(e.key=='+'||e.key=='=')c.by(1.4);if(e.key=='-')c.by(1/1.4)});
 
 /* ---- records ---- */
 let rf='p',ri=0;const owner=FINDINGS.map((f,n)=>ids.filter(i=>(P[i].f||[]).includes(n)));
@@ -136,21 +145,53 @@ const ST=[['1698','A wedding at Walford','Richard Bradley and Elizabeth Hayes, b
 ['1923','A breadcarter and an islander’s daughter','Leslie Stafford married Helen Campbell in Sydney. He was descended from an army family in India. Her father Colin came, by other trees, from the Isle of Tiree. By 1954 they were at 3 Francis Street, Lidcombe.',[10,11,22],'p'],
 
 ['1919','Miss Ford, not Miss Thompson','Robert Noakes’s marriage at Auburn was registered, two years after his brother Jack was killed in France. His bride was Esther Caroline Dorothea Ford. The tree had given her another woman’s name and parents.',[8,9],'p']];
-$('tl').innerHTML=ST.map(([y,h,p,w,g])=>`<div class="st"><time>${y}</time><div><h2>${E(h)}</h2><p>${E(p)}</p><div class="who">${w.map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div><small>${lab(g)}</small></div></div>`).join('');
+ST.sort((x,y)=>x[0]-y[0]);$('tl').innerHTML=ST.map(([y,h,p,w,g])=>`<div class="st"><time>${y}</time><div><h2>${E(h)}</h2><p>${E(p)}</p><div class="who">${w.map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div><small>${lab(g)}</small></div></div>`).join('');
 $('te').innerHTML=evs.map(e=>`<button class="ev" data-go="${e.i}"><time>${e.y}</time><div>${E(P[e.i].n)}: ${E(e.t[0].toLowerCase()+e.t.slice(1))}</div><span>${e.p?E(PLACES[e.p][0])+' · ':''}${lab(e.g)}</span></button>`).join('');
+
+/* ---- lives: one line per person, laid out by year ---- */
+const NOW=new Date().getFullYear(),SPN={},ROW={};
+for(const i of [...ids].sort((a,b)=>a-b)){const p=P[i],y=(p.y||'').match(/\d{4}/g)||[],ev=(p.ev||[]).map(e=>e[0]),c=SPN[i>>1];if(p.live||p.unk||i==1){SPN[i]={b:0,live:1};continue}
+  let b=/^died/.test(p.y)?0:+y[0]||0,d=/^died/.test(p.y)?+y[0]:+y[1]||0,est=0;const bv=(p.ev||[]).find(e=>/^(Born|Baptised)/.test(e[1]));if(!b&&bv)b=bv[0];if(!b){b=c&&c.b?c.b-30:ev[0]?ev[0]-30:1930-30*(G(i)-3);est=1}
+  if(!d){const dv=(p.ev||[]).find(e=>/^(Died|Buried)/.test(e[1]));d=dv?dv[0]:0}SPN[i]={b,d:d||Math.max(b+45,...ev),est,open:!d}}
+let rn=0;(function go(i){if(P[2*i])go(2*i);const gp=G(i)<3?3:0;rn+=gp;ROW[i]=rn++;rn+=gp;if(P[2*i+1])go(2*i+1)})(1);
+const Y0=Math.floor(Math.min(...ids.map(i=>SPN[i].b||9999))/50)*50,LX=y=>(y-Y0)*(phone()?2.6:7),LY=i=>ROW[i]*6,LEND=LX(NOW),LB={x:-10,y:-14,w:LEND+14,h:rn*6+26},LP=()=>({l:phone()?14:40,r:phone()?92:150,t:(phone()?150:112)+(grp?50:0),b:phone()?150:100});
+{let s='',ln='',tx='';for(let y=Y0;y<=NOW;y+=50)s+=`<line x1="${LX(y)}" x2="${LX(y)}" y1="-30" y2="${rn*6+20}" class="gr"/>`;
+for(const i of ids){const o=SPN[i],y=LY(i),x=o.live?LEND:LX(o.b),g=P[i].g,k=kids(i);
+  if(k.length){const xx=o.live?LEND-6:x;ln+=`<path class="lk" data-l="${i}" d="M${xx} ${Math.min(y,...k.map(LY))}V${Math.max(y,...k.map(LY))}${o.live?`M${xx} ${y}H${x}`:''}"/>`}
+  const w=i==1?'var(--ink)':`var(--${side(i)=='grey'?'grey':side(i)})`,nm=E(P[i].n);
+  tx+=(o.live?`<circle data-l="${i}" cx="${x}" cy="${y}" r="${G(i)<2?3.4:2.6}" fill="${w}"/>`:`<path class="lf2 ${g=='d'||o.est?'fa':''}" data-l="${i}" d="M${x} ${y}H${LX(o.d)}" stroke="${w}" ${o.est||o.open?'stroke-dasharray="5 1.6"':''}/>`)+`<path class="hit" data-i="${i}" d="M${x-4} ${y}H${(o.live?x:LX(o.d))+nm.length*2.4+8}"/><text class="ln" data-l="${i}" data-f="${G(i)<3?14:4.6}" font-size="${G(i)<3?14:4.6}" x="${(o.live?x:LX(o.d))+5}" y="${y+(G(i)<3?4.6:1.6)}">${G(i)<3?nm:nm+(P[i].y?` <tspan class="yy">${E(P[i].y)}</tspan>`:'')}</text>`}
+$('lg').innerHTML=s+ln+tx;$('ly').innerHTML=Array.from({length:Math.floor((NOW-Y0)/50)+1},(_,n)=>`<span data-y="${Y0+n*50}">${Y0+n*50}</span>`).join('')}
+const LT=[...$('lg').querySelectorAll('text')],LS=[...$('ly').children];
+const V=pan($('lv'),v=>{$('lg').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of LT){const big=l.dataset.f>9,o=big?1:Math.max(0,Math.min(1,(l.dataset.f*v.k-6)/2)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}if(big){const f=Math.max(4.8,Math.min(14,12.5/v.k)*(1));if(l._f!==f){l._f=f;l.setAttribute('font-size',Math.min(60,12.5/v.k).toFixed(1));l.setAttribute('x',LEND+7/v.k)}}}
+  let last=-99;for(const e of LS){const x=LX(+e.dataset.y)*v.k+v.x,ok=x-last>44&&x>6&&x<innerWidth-30;e.style.transform=`translateX(${x.toFixed(1)}px)`;e.style.opacity=ok?1:0;if(ok)last=x}if(lives())pct(v.k)},.1,8);
+V.tap=el=>{const i=+el?.dataset?.i;i?show(i):shut()};
+$('lv').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)return $('tip').classList.remove('on');const i=+e.target.dataset?.i,t=$('tip');t.classList.toggle('on',i>0);if(i>0){t.textContent=P[i].n+(P[i].y?', '+P[i].y:'');t.style.left=e.clientX+'px';t.style.top=e.clientY+'px'}});$('lv').addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
+function lives(){return tab=='timeline'&&on.timeline==1}
+function lset(){if(!V.set){V.set=1;V.box(LB,0,LP());V.jump()}else V.go()}
+function lmark(){const g=$('lg');if(!g||!g.firstChild)return;const h=sel>1?new Set(path(sel).concat(1)):lit(),d=sel>1||!!cty||!!grp;g.classList.toggle('dm',d);g.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('hl',h.has(+e.dataset.l)))}
 
 /* ---- map ---- */
 document.querySelector('#land path').setAttribute('d',LAND);
 const my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI,XY=k=>[60*(PLACES[k][2]+25),60*(my(72)-my(PLACES[k][1]))],at={};
 for(const e of evs)if(e.p)(at[e.p]??=[]).push(e);
+const YMIN=1690,YMAX=2000,far=(a,b)=>Math.hypot(PLACES[a][1]-PLACES[b][1],PLACES[a][2]-PLACES[b][2])>9;let yr=0,cap='';
+const MV=ids.flatMap(i=>{const e=P[i].live?[]:(P[i].ev||[]).filter(e=>e[2]),o=[];for(let n=1;n<e.length;n++)if(far(e[n-1][2],e[n][2]))o.push({i,a:e[n-1][2],b:e[n][2],y:e[n][0],g:e[n][3]=='d'||e[n-1][3]=='d'?'d':'p'});return o}).sort((a,b)=>a.y-b.y);
+const now=()=>{const s=grp?new Set(grp[2]):null;if(!yr){if(!s)return at;const o={};for(const k in at){const v=at[k].filter(e=>s.has(e.i));if(v.length)o[k]=v}return o}
+  const o={};for(const i of ids){if(P[i].live||s&&!s.has(i))continue;const e=(P[i].ev||[]).filter(e=>e[2]&&e[0]<=yr).pop(),d=SPN[i];if(!e||yr>d.d+1&&!d.open||yr-e[0]>45)continue;(o[e[2]]??=[]).push({i,y:e[0],t:e[1],p:e[2],g:e[3]})}return o};
 let cl=[];const M=pan($('places'),v=>{$('land').setAttribute('transform',`translate(${v.x.toFixed(1)} ${v.y.toFixed(1)})scale(${v.k.toFixed(4)})`);
-  const a=Object.keys(at).map(k=>{const[x,y]=XY(k);return{x:x*v.k+v.x,y:y*v.k+v.y,ks:[k],n:at[k].length}}).sort((p,q)=>q.n-p.n);cl=[];for(const p of a){const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<44);if(c){c.ks.push(...p.ks);c.n+=p.n}else cl.push(p)}
-  $('pins').innerHTML=cl.map((c,n)=>{const r=9+Math.min(10,Math.sqrt(c.n)*2.1),l=PLACES[c.ks[0]][0].split(/,| \(| and /)[0]+(c.ks.length>1?' +'+(c.ks.length-1):''),ok=c.ks.some(k=>at[k].some(e=>e.g!='d'));return`<g class="c ${ok?'':'weak'} ${M_sel==c.ks[0]?'sel':''}" data-c="${n}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="${r.toFixed(1)}"/><circle r="22" style="fill:transparent;stroke:none"/><text class="ct" y="4">${c.n}</text><text class="nm" y="${(r+15).toFixed(0)}">${E(l)}</text></g>`}).join('');pct(v.k)},.03,60);
+  const A2=now(),s2=grp?new Set(grp[2]):null;$('arcs').innerHTML=yr||grp?MV.filter(m=>(!yr||m.y<=yr)&&(!s2||s2.has(m.i))).map(m=>{const[p,q]=[XY(m.a),XY(m.b)].map(([x,y])=>[x*v.k+v.x,y*v.k+v.y]),dx=q[0]-p[0],dy=q[1]-p[1],t=yr?Math.min(1,(yr-m.y)/6):1;return`<path pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0]+q[0])/2-dy*.42).toFixed(1)} ${((p[1]+q[1])/2+dx*.24).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}" style="stroke:var(--${side(m.i)});opacity:${m.g=='d'?.45:.95};stroke-dasharray:${t.toFixed(2)} 1"/>`}).join(''):'';M.at2=A2;const a=Object.keys(A2).map(k=>{const[x,y]=XY(k);return{x:x*v.k+v.x,y:y*v.k+v.y,ks:[k],n:A2[k].length}}).sort((p,q)=>q.n-p.n);cl=[];for(const p of a){const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<44);if(c){c.ks.push(...p.ks);c.n+=p.n}else cl.push(p)}
+  $('pins').innerHTML=cl.map((c,n)=>{const r=9+Math.min(10,Math.sqrt(c.n)*2.1),l=PLACES[c.ks[0]][0].split(/,| \(| and /)[0]+(c.ks.length>1?' +'+(c.ks.length-1):''),ok=c.ks.some(k=>A2[k].some(e=>e.g!='d'));return`<g class="c ${ok?'':'weak'} ${M_sel==c.ks[0]?'sel':''}" data-c="${n}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="${r.toFixed(1)}"/><circle r="22" style="fill:transparent;stroke:none"/><text class="ct" y="4">${c.n}</text><text class="nm" y="${(r+15).toFixed(0)}">${E(l)}</text></g>`}).join('');if(tab=='places')pct(v.k)},.03,60);
 let M_sel='';
-const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-42,180,58)][n],220)};
+const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-46,180,60)][n],220,{l:16,r:16,t:phone()?130:76,b:phone()?226:158})};
 M.tap=el=>{const c=cl[el?.closest?.('.c')?.dataset.c];if(!c){M_sel='';return shut()}if(c.ks.length>1&&M.v.k<9){const p=c.ks.map(XY),x=p.map(a=>a[0]),y=p.map(a=>a[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(Math.max(w,h)>1.5)return M.box({x:Math.min(...x)-w*.3-1,y:Math.min(...y)-h*.3-1,w:w*1.6+2,h:h*1.6+2},200)}
-  M_sel=c.ks[0];M.go();const es=c.ks.flatMap(k=>at[k]).sort((a,b)=>a.y-b.y),by={};es.forEach(e=>(by[e.i]??=[]).push(e));const n=Object.keys(by).length;
+  M_sel=c.ks[0];M.go();const es=c.ks.flatMap(k=>M.at2[k]||[]).sort((a,b)=>a.y-b.y),by={};es.forEach(e=>(by[e.i]??=[]).push(e));const n=Object.keys(by).length;
   $('pb').innerHTML=`<h2 style="font-size:29px">${c.ks.map(k=>E(PLACES[k][0])).join('; ')}</h2><p style="color:var(--m);margin-top:6px">${n} ${n>1?'people':'person'} · ${es.length} event${es.length>1?'s':''} · ${es[0].y}${es.length>1&&es.at(-1).y!=es[0].y?' to '+es.at(-1).y:''}</p>`+Object.entries(by).map(([i,v])=>`<h3 style="margin:14px 0 0">${per(+i)}</h3>${v.map(e=>`<div class="lf"><time>${e.y}</time><div>${E(e.t)}<small>${lab(e.g)}</small></div></div>`).join('')}`).join('');$('pb').scrollTop=0;$('panel').classList.add('on')};
+
+/* ---- play the years ---- */
+let pr=0;const yset=y=>{yr=y;$('yn').textContent=y?Math.round(y):'All years';$('ys').value=y||YMAX;const m=y&&MV.filter(m=>m.y<=y&&y-m.y<9).pop();$('yc').textContent=y?m?`${P[m.i].n}, first recorded at ${PLACES[m.b][0].split(',')[0].replace(/ \(.*/,'')}${m.g=='d'?', by the trees':''}`:'':'Press play to watch the family move';M.go()};
+function stop(){cancelAnimationFrame(pr);pr=0;$('yp').textContent='▶';$('yp').setAttribute('aria-label','Play the years')}
+$('yp').onclick=()=>{if(pr)return stop();shut();if(!yr||yr>=YMAX)yset(YMIN);view(2);on.places=2;sub();$('yp').textContent='❚❚';$('yp').setAttribute('aria-label','Pause');let l=performance.now(),fr=0;const f=n=>{const dt=Math.min(80,n-l);l=n;const y=yr+dt*(yr<1820?.02:.0075);if(y>=YMAX){yset(YMAX);return stop()}yset(y);pr=requestAnimationFrame(f)};pr=requestAnimationFrame(f)};
+$('ys').oninput=e=>{stop();yset(+e.target.value)};$('ya').onclick=()=>{stop();yset(0)};yset(0);
 
 /* ---- summary ---- */
 const cg=g=>ids.filter(i=>P[i].g==g).length;$('tally').textContent=`Of ${ids.length-1} parent links, ${cg('p')} are proven, ${cg('b')} probable, ${cg('d')} doubtful and ${cg('f')} known in the family.`;
@@ -160,5 +201,5 @@ const spy=()=>{let c=0;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<inner
 
 fan();T.box(box());T.jump();open(location.hash.slice(1)||'tree',1);
 if(tab=='tree'&&innerWidth<700&&!calm)setTimeout(()=>{if(!T.moved()&&!sel&&tab=='tree'){T.at(0,-330,.44,innerWidth/2,innerHeight*.5);T.slow=420}},1100);
-addEventListener('hashchange',()=>open(location.hash.slice(1),1));let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box())}M.go()});
+addEventListener('hashchange',()=>open(location.hash.slice(1),1));let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box());if(lives())V.box(LB,0,LP())}M.go()});
 }
