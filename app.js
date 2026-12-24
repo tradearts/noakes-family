@@ -30,7 +30,7 @@ function pan(el,draw,min,max){
     draw(v)};
   const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(step)}};
   const z={v,t,slow:0,by(f,x=innerWidth/2,y=innerHeight/2){const k=Math.max(min,Math.min(max,t.k*f));t.x=x-(x-t.x)*k/t.k;t.y=y-(y-t.y)*k/t.k;t.k=k;go()},
-    box(b,slow,pad){const r=pad||{l:24,r:24,t:84,b:phone()?140:84},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
+    box(b,slow,pad){const r=pad||{l:24,r:24,t:phone()?168:84,b:phone()?140:84},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
     at(x,y,k,sx=innerWidth/2,sy=innerHeight/2){t.k=Math.max(min,Math.min(max,k));t.x=sx-x*t.k;t.y=sy-y*t.k;vx=vy=0;z.slow=190;go()},jump(){Object.assign(v,t);draw(v)},moved:()=>moved,go};
   el.addEventListener('wheel',e=>{e.preventDefault();z.slow=0;vx=vy=0;if(e.ctrlKey||!e.shiftKey)z.by(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?18:1)))*(e.ctrlKey?.012:.0042)),e.clientX,e.clientY)},{passive:false});
   let lt=0;
@@ -42,7 +42,7 @@ function pan(el,draw,min,max){
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);return z}
 
 /* ---- the fan ---- */
-const kids=i=>[2*i,2*i+1].filter(j=>P[j]),wt=i=>{const k=kids(i);return Math.max(k.reduce((s,j)=>s+wt(j),0),1+Math.max(0,4-G(i))*.9)};
+const kids=i=>[2*i,2*i+1].filter(j=>P[j]),wt=i=>{const k=kids(i);return Math.max(k.reduce((s,j)=>s+wt(j),0),P[i].unk?12:1+Math.max(0,4-G(i))*.9)};
 const SP=104*Math.PI/180,R=g=>g<1?0:g<4?125+(g-1)*135:530+(g-4)*132,A={},L=[];
 const lay=(i,a,b)=>{A[i]=[a,b];const k=kids(i),s=k.reduce((x,j)=>x+wt(j),0);let c=a;for(const j of k){const d=(b-a)*wt(j)/s;lay(j,c,c+d);c+=d}};
 lay(2,-SP,0);lay(3,0,SP);
@@ -51,7 +51,7 @@ let lim=13,sel=0;
 function fan(){let s='',tx='';L.length=0;
   for(const i of ids){if(i<2||G(i)>lim)continue;const g=G(i),[a,b]=A[i],r=R(g),r1=R(g+1),d=arc(a,b,r,r1),gr=P[i].g,m=Math.max(how=='c'?62:20,how=='c'?100-g*3:88-g*5.5)*(gr=='p'||gr=='f'?1:gr=='b'?.72:.62);
     s+=`<path class="w" data-i="${i}" d="${d}" fill="color-mix(in oklab,var(--${col(i)}) ${m.toFixed(0)}%,var(--bg))"/>`;if(gr=='d')s+=`<path class="w h" data-h="${i}" d="${d}" fill="url(#hatch)"/>`;
-    const am=(a+b)/2,rm=(r+r1)/2,al=(b-a)*r,wd=r1-r,tan=g<3&&al>70,W=(tan?al*.86:wd-14),H=(tan?wd:(b-a)*rm)-6;
+    const am=(a+b)/2,rm=(r+r1)/2,al=(b-a)*r,wd=r1-r,tan=g<3&&al>wd,W=(tan?al*.86:wd-14),H=(tan?wd:(b-a)*rm)-6;
     let nm=P[i].n.split(', ')[0],ln=[nm];const ws=nm.split(' ');
     if(nm.length>13&&ws.length>1){let best=1e9;for(let c=1;c<ws.length;c++){const x=ws.slice(0,c).join(' '),y=ws.slice(c).join(' '),q=Math.max(x.length,y.length);if(q<best){best=q;ln=[x,y]}}}
     const y=P[i].y,f=Math.min(g<3?26:19,W/(Math.max(...ln.map(l=>l.length))*.47),H/(ln.length*1.12+(y?.85:0)));
@@ -60,7 +60,7 @@ function fan(){let s='',tx='';L.length=0;
     tx+=`<text class="t" data-t="${i}" data-f="${f.toFixed(1)}" font-size="${f.toFixed(1)}" transform="translate(${(rm*Math.sin(am)).toFixed(1)} ${(-rm*Math.cos(am)).toFixed(1)})rotate(${deg.toFixed(1)})">${ln.map((l,n)=>`<tspan x="0" y="${(y0+n*f*1.1).toFixed(1)}">${E(l)}</tspan>`).join('')}${y?`<tspan class="y" x="0" y="${(y0+ln.length*f*1.08).toFixed(1)}" font-size="${(f*.62).toFixed(1)}">${E(y)}</tspan>`:''}</text>`}
   $('fan').innerHTML=s+tx+`<circle r="122" fill="var(--card)" data-i="1"/><text class="t" font-size="46" y="6" style="opacity:1">Bryce</text><text class="t" font-size="16" y="34" style="opacity:1;fill:var(--m)">13 generations</text>`;
   L.push(...$('fan').querySelectorAll('[data-t]'));mark();T.draw?.()}
-const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.2)/2.4)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}if(tab=='tree')pct(v.k)},.08,5);
+const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.6)/.6)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}if(tab=='tree')pct(v.k)},.08,5);
 T.draw=()=>{L.forEach(l=>l._o=null);T.go()};
 const box=()=>{let x0=-130,x1=130,y0=-130,y1=130;for(const i of ids)if(i>1&&G(i)<=lim)for(const a of A[i]){const r=R(G(i)+1),x=r*Math.sin(a),y=-r*Math.cos(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{x:x0,y:y0,w:x1-x0,h:y1-y0}};
 const pct=k=>{if(tab=='tree'||tab=='places'||lives())$('pct').textContent=Math.round(k*(tab=='places'?25:100))+'%'};
@@ -162,7 +162,7 @@ for(const i of ids){const o=SPN[i],y=LY(i),x=o.live?LEND:LX(o.b),g=P[i].g,k=kids
   tx+=(o.live?`<circle data-l="${i}" cx="${x}" cy="${y}" r="${G(i)<2?3.4:2.6}" fill="${w}"/>`:`<path class="lf2 ${g=='d'||o.est?'fa':''}" data-l="${i}" d="M${x} ${y}H${LX(o.d)}" stroke="${w}" ${o.est||o.open?'stroke-dasharray="5 1.6"':''}/>`)+`<path class="hit" data-i="${i}" d="M${x-4} ${y}H${(o.live?x:LX(o.d))+nm.length*2.4+8}"/><text class="ln" data-l="${i}" data-f="${G(i)<3?14:4.6}" font-size="${G(i)<3?14:4.6}" x="${(o.live?x:LX(o.d))+5}" y="${y+(G(i)<3?4.6:1.6)}">${G(i)<3?nm:nm+(P[i].y?` <tspan class="yy">${E(P[i].y)}</tspan>`:'')}</text>`}
 $('lg').innerHTML=s+ln+tx;$('ly').innerHTML=Array.from({length:Math.floor((NOW-Y0)/50)+1},(_,n)=>`<span data-y="${Y0+n*50}">${Y0+n*50}</span>`).join('')}
 const LT=[...$('lg').querySelectorAll('text')],LS=[...$('ly').children];
-const V=pan($('lv'),v=>{$('lg').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of LT){const big=l.dataset.f>9,o=big?1:Math.max(0,Math.min(1,(l.dataset.f*v.k-6)/2)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}if(big){const f=Math.max(4.8,Math.min(14,12.5/v.k)*(1));if(l._f!==f){l._f=f;l.setAttribute('font-size',Math.min(60,12.5/v.k).toFixed(1));l.setAttribute('x',LEND+7/v.k)}}}
+const V=pan($('lv'),v=>{$('lg').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of LT){const big=l.dataset.f>9,o=big?1:Math.max(0,Math.min(1,(l.dataset.f*v.k-6)/.6)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}if(big){const f=Math.max(4.8,Math.min(14,12.5/v.k)*(1));if(l._f!==f){l._f=f;l.setAttribute('font-size',Math.min(60,12.5/v.k).toFixed(1));l.setAttribute('x',LEND+7/v.k)}}}
   let last=-99;for(const e of LS){const x=LX(+e.dataset.y)*v.k+v.x,ok=x-last>44&&x>6&&x<innerWidth-30;e.style.transform=`translateX(${x.toFixed(1)}px)`;e.style.opacity=ok?1:0;if(ok)last=x}if(lives())pct(v.k)},.1,8);
 V.tap=el=>{const i=+el?.dataset?.i;i?show(i):shut()};
 $('lv').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)return $('tip').classList.remove('on');const i=+e.target.dataset?.i,t=$('tip');t.classList.toggle('on',i>0);if(i>0){t.textContent=P[i].n+(P[i].y?', '+P[i].y:'');t.style.left=e.clientX+'px';t.style.top=e.clientY+'px'}});$('lv').addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
