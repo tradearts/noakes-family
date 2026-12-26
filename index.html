@@ -80,6 +80,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0;text
 </style>
 <section class="view scroll fade" id="summary" aria-label="Summary"><nav id="tick" aria-label="Sections"></nav><article id="sum">
 <h1>From Bryce to a Sussex blacksmith</h1>
+<div id="stats" aria-label="The tree at a glance"></div>
 <p>Before this research, the records broke down among people born between 1860 and 1906. Most of those gaps are now closed. Bryce’s lines run back through Sydney, Liverpool, London, the Forest of Dean and Dorset with a record at almost every step.</p>
 <p>The longest reaches <button data-go="1028">John Browne</button>, a blacksmith at Pyecombe in Sussex who was dead by 1728. Every link in it is proven or known in the family except one. The tallow chandler George Noakes was probably the George born in Houndsditch in 1791, but no record says so.</p>
 <p class="cap" id="tally"></p>
@@ -141,11 +142,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0;text
 .tellb{display:block;margin:22px 0 4px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--r);font-size:15px;color:var(--ink);background:none}
 #myq{max-width:720px;margin:0 auto;padding:0 4px 40px}#myq .lead{font-size:16px;color:var(--m);margin:0 0 8px}.mq{padding:28px 0;border-bottom:1px solid var(--r)}.mq h2{font:27px/1.2 var(--serif);margin:0 0 10px}.mq dl{margin:14px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}.mq dt{color:var(--m)}.mq dd{margin:0}@media(max-width:560px){.mq dl{grid-template-columns:1fr;gap:2px}.mq dd{margin-bottom:8px}}
 #tb{position:fixed;inset:0;z-index:60;background:#0006;display:grid;place-items:center;padding:16px}#tb[hidden]{display:none}.tc{position:relative;width:min(440px,100%);max-height:100%;overflow:auto;background:var(--card);border-radius:22px;padding:26px 22px}.tc h2{font:28px/1.2 var(--serif);margin:0 0 6px}.tc textarea,.tc input{display:block;width:100%;margin-top:12px;padding:12px 14px;border:1px solid var(--r);border-radius:12px;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,sans-serif}.tc .big{margin-top:14px}.tc .fine{font-size:13.5px;color:var(--m);margin-top:10px}#tm{min-height:22px;margin-top:8px}
+#stats{display:flex;gap:0;flex-wrap:wrap}
+#stats{margin:22px 0 28px;border-top:1px solid var(--r);border-bottom:1px solid var(--r)}
+#stats b{display:block;font:400 var(--sz)/1 var(--serif);color:var(--ink)}
+#stats i{display:block;font:500 11px/1.3 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--m);font-style:normal;margin-top:5px}
+#stats>div{--sz:30px;flex:1 0 auto;min-width:104px;padding:16px 22px 15px 0}
 </style>
 <div class="yr" id="yr" hidden><button id="yp" aria-label="Play the years">▶</button><div><p><b id="yn"></b> <span id="yc" aria-live="off"></span></p><input id="ys" type="range" min="1690" max="2000" step="1" aria-label="Year"></div><button id="ya">All</button></div>
 <div id="tb" hidden role="dialog" aria-label="Tell Bryce"><div class="tc"><button class="x" id="tx" aria-label="Close">×</button><h2>Tell Bryce</h2><p>About: <span id="ta"></span></p><textarea id="tt" rows="5" placeholder="A name, a date, a story, or something that’s wrong" aria-label="What you know"></textarea><input id="tn" placeholder="Your name" aria-label="Your name"><button class="big" id="ts">Share with Bryce</button><p id="tm" role="status"></p><p class="fine">This opens your phone’s share menu, so you can text or email it to Bryce. The page itself doesn’t save or send anything.</p></div></div>
 <aside id="panel" aria-label="Details"><button class="x" id="px" aria-label="Close">×</button><div id="pb"></div></aside>
 <div id="sq" hidden role="dialog" aria-label="Search"><div><input id="si" type="search" placeholder="Name, place or year" autocomplete="off"><div id="sr"></div></div></div>
 <div id="view" class="dk" hidden role="dialog" aria-label="Record"></div>
-<script src="people.js?v=8"></script><script src="findings.js?v=8"></script><script src="land.js?v=8"></script><script src="app.js?v=8"></script>
+<script src="people.js?v=9"></script><script src="findings.js?v=9"></script><script src="land.js?v=9"></script><script src="app.js?v=9"></script>
 </body></html>

@@ -202,8 +202,15 @@ $('yp').onclick=()=>{if(pr)return stop();shut();if(!yr||yr>=YMAX)yset(YMIN);view
 $('ys').oninput=e=>{stop();yset(+e.target.value)};$('ya').onclick=()=>{stop();yset(0)};yset(0);
 
 /* ---- summary ---- */
-const cg=g=>ids.filter(i=>P[i].g==g).length;$('tally').textContent=`Of ${ids.length-1} parent links, ${cg('p')} are proven, ${cg('b')} probable, ${cg('d')} doubtful and ${cg('f')} known in the family.`;
-$('dna').innerHTML=[['Central Scotland and Northern Ireland',21,'green'],['Southern Wales',20,'green'],['Connacht, Ireland',10,'green'],['Leinster, Ireland',5,'green'],['Munster, Ireland',3,'green'],['Hebrides and Isle of Man',2,'green'],['South-east England',14,'sand'],['West Midlands',8,'sand'],['Cornwall',7,'sand'],['East Midlands',4,'sand'],['North-west Germany',6,'blue']].map(([n,v,c])=>`<div><span>${n}</span><i style="width:${v/21*100}%;background:var(--${c})"></i><b>${v}%</b></div>`).join('');
+const DNA=[['Central Scotland and Northern Ireland',21,'green'],['Southern Wales',20,'green'],['Connacht, Ireland',10,'green'],['Leinster, Ireland',5,'green'],['Munster, Ireland',3,'green'],['Hebrides and Isle of Man',2,'green'],['South-east England',14,'sand'],['West Midlands',8,'sand'],['Cornwall',7,'sand'],['East Midlands',4,'sand'],['North-west Germany',6,'blue']];
+const cg=g=>ids.filter(i=>P[i].g==g).length;
+{const yrs=[];for(const i of ids){const p=P[i];if(p.live)continue;for(const e of p.ev||[])if(e[3]=='p'&&e[0]>1000)yrs.push(e[0])}
+const mix={};for(const [,v,c] of DNA)mix[c]=(mix[c]||0)+v;
+const S=[[ids.length-1,'people'],[lim>12?13:lim,'generations'],[Math.min(...yrs),'earliest proven'],[Math.round((cg('p')+cg('f'))/(ids.length-1)*100)+'%','proven or known'],[FINDINGS.length,'records read'],[[mix.green,mix.sand,mix.blue].join('/'),'DNA mix']];
+const html=S.map(([v,l])=>`<div><b>${v}</b><i>${l}</i></div>`).join('');
+$('stats').innerHTML=html}
+$('tally').textContent=`Of ${ids.length-1} parent links, ${cg('p')} are proven, ${cg('b')} probable, ${cg('d')} doubtful and ${cg('f')} known in the family.`;
+$('dna').innerHTML=DNA.map(([n,v,c])=>`<div><span>${n}</span><i style="width:${v/21*100}%;background:var(--${c})"></i><b>${v}%</b></div>`).join('');
 const hs=[...document.querySelectorAll('#sum h1,#sum h2')];$('tick').innerHTML=hs.map((h,n)=>`<a href="#summary" data-n="${n}" aria-label="${E(h.textContent)}"></a>`).join('');$('tick').onclick=e=>{const n=e.target.dataset.n;if(n){e.preventDefault();hs[n].scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
 const spy=()=>{let c=0;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<innerHeight*.5)c=n});[...$('tick').children].forEach((a,n)=>a.classList.toggle('on',n==c))};$('summary').addEventListener('scroll',spy,{passive:true});spy();
 
