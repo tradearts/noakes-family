@@ -14,7 +14,7 @@ let grp=null;const GP=[['Getting here',[['First of their line in Australia','Arr
 const lit=()=>new Set(cty?ids.filter(i=>cn(i)==cty):grp?grp[2]:[]);
 const path=i=>{const a=[];for(;i>1;i>>=1)a.push(i);return a};
 const lab=(g,s)=>{s=(s||'').replace(/^(Proven|Probable|Doubtful)(: )?/,'');return`<span class="g ${g}">${GR[g]}${s?': '+E(s):''}</span>`};
-const av=i=>`<span class="av" style="--c:var(--${col(i)})">${P[i].unk?'?':E(ini(P[i].n))}</span>`;
+const av=i=>`<span class="av" style="--c:var(--${col(i)})">${P[i].unk&&/^Mum/.test(P[i].n)?'?':E(ini(P[i].n))}</span>`;
 
 /* ---- pan and zoom, shared by the tree and the map ---- */
 function pan(el,draw,min,max){
