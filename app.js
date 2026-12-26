@@ -30,7 +30,7 @@ function pan(el,draw,min,max){
     draw(v)};
   const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(step)}};
   const z={v,t,slow:0,by(f,x=innerWidth/2,y=innerHeight/2){const k=Math.max(min,Math.min(max,t.k*f));t.x=x-(x-t.x)*k/t.k;t.y=y-(y-t.y)*k/t.k;t.k=k;go()},
-    box(b,slow,pad){const r=pad||{l:16,r:16,t:phone()?118:108,b:phone()?156:92},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
+    box(b,slow,pad){const r=pad||{l:16,r:16,t:phone()?168:124,b:phone()?156:92},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
     at(x,y,k,sx=innerWidth/2,sy=innerHeight/2){t.k=Math.max(min,Math.min(max,k));t.x=sx-x*t.k;t.y=sy-y*t.k;vx=vy=0;z.slow=190;go()},jump(){Object.assign(v,t);draw(v)},moved:()=>moved,go};
   el.addEventListener('wheel',e=>{e.preventDefault();z.slow=0;vx=vy=0;if(e.ctrlKey||!e.shiftKey)z.by(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?18:1)))*(e.ctrlKey?.012:.0042)),e.clientX,e.clientY)},{passive:false});
   let lt=0;
@@ -49,7 +49,7 @@ lay(2,-SP,0);lay(3,0,SP);
 const arc=(a,b,r,R1)=>{const p=(t,q)=>(q*Math.sin(t)).toFixed(1)+' '+(-q*Math.cos(t)).toFixed(1),f=b-a>Math.PI?1:0;return`M${p(a,r)}A${r} ${r} 0 ${f} 1 ${p(b,r)}L${p(b,R1)}A${R1} ${R1} 0 ${f} 0 ${p(a,R1)}Z`};
 let lim=13,sel=0;
 function fan(){let s='',tx='';L.length=0;
-  for(const i of ids){if(i<2||G(i)>lim)continue;const g=G(i),[a,b]=A[i],r=R(g),r1=R(g+1),d=arc(a,b,r,r1),gr=P[i].g,m=Math.max(how=='c'?70:46,how=='c'?100-g*2.2:94-g*2.6)*(gr=='p'||gr=='f'?1:gr=='b'?.82:.6);
+  for(const i of ids){if(i<2||G(i)>lim)continue;const g=G(i),[a,b]=A[i],r=R(g),r1=R(g+1),d=arc(a,b,r,r1),gr=P[i].g,m=Math.max(how=='c'?56:40,how=='c'?78-g*1.6:72-g*1.8)*(gr=='p'||gr=='f'?1:gr=='b'?.86:.66);
     s+=`<path class="w ${gr}" data-i="${i}" d="${d}" fill="color-mix(in oklab,var(--${col(i)}) ${m.toFixed(0)}%,var(--bg))"/>`;if(gr=='d')s+=`<path class="w h" data-h="${i}" d="${d}" fill="url(#hatch)"/>`;
     const am=(a+b)/2,rm=(r+r1)/2,al=(b-a)*r,wd=r1-r,tan=g<3&&al>wd,W=(tan?al*.86:wd-14),H=(tan?wd:(b-a)*rm)-6;
     let nm=P[i].n.split(', ')[0],ln=[nm];const ws=nm.split(' ');
@@ -58,7 +58,7 @@ function fan(){let s='',tx='';L.length=0;
     let deg=am*180/Math.PI;deg=tan?(Math.abs(deg)>90?deg+180:deg):deg>0?deg-90:deg+90;
     const tot=ln.length*1.1+(y?.8:0),y0=-tot/2*f+f*.85;
     tx+=`<text class="t" data-t="${i}" data-f="${f.toFixed(1)}" font-size="${f.toFixed(1)}" transform="translate(${(rm*Math.sin(am)).toFixed(1)} ${(-rm*Math.cos(am)).toFixed(1)})rotate(${deg.toFixed(1)})">${ln.map((l,n)=>`<tspan x="0" y="${(y0+n*f*1.1).toFixed(1)}">${E(l)}</tspan>`).join('')}${y?`<tspan class="y" x="0" y="${(y0+ln.length*f*1.08).toFixed(1)}" font-size="${(f*.62).toFixed(1)}">${E(y)}</tspan>`:''}</text>`}
-  $('fan').innerHTML=s+tx+`<circle r="122" fill="var(--card)" stroke="#2a3038" stroke-width="1" data-i="1"/><text class="t" font-size="42" y="4" style="opacity:1">Bryce</text><text class="t" font-size="13" y="28" style="opacity:1;fill:var(--m);font-family:var(--mono)">13 generations</text>`;
+  $('fan').innerHTML=s+tx+`<circle r="122" fill="#000" stroke="#ffffff22" stroke-width="1" data-i="1"/><text class="t" font-size="28" y="2" style="opacity:1;letter-spacing:.18em">BRYCE</text><text class="t" font-size="11" y="24" style="opacity:1;fill:var(--m);font-family:var(--mono);letter-spacing:.14em">13 GENERATIONS</text>`;
   L.push(...$('fan').querySelectorAll('[data-t]'));mark();T.draw?.()}
 const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.6)/.6)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}if(tab=='tree')pct(v.k)},.08,5);
 T.draw=()=>{L.forEach(l=>l._o=null);T.go()};
@@ -162,7 +162,7 @@ for(const i of [...ids].sort((a,b)=>a-b)){const p=P[i],y=(p.y||'').match(/\d{4}/
   let b=/^died/.test(p.y)?0:+y[0]||0,d=/^died/.test(p.y)?+y[0]:+y[1]||0,est=0;const bv=(p.ev||[]).find(e=>/^(Born|Baptised)/.test(e[1]));if(!b&&bv)b=bv[0];if(!b){b=c&&c.b?c.b-30:ev[0]?ev[0]-30:1930-30*(G(i)-3);est=1}
   if(!d){const dv=(p.ev||[]).find(e=>/^(Died|Buried)/.test(e[1]));d=dv?dv[0]:0}SPN[i]={b,d:d||Math.max(b+45,...ev),est,open:!d}}
 let rn=0;(function go(i){if(P[2*i])go(2*i);const gp=G(i)<3?3:0;rn+=gp;ROW[i]=rn++;rn+=gp;if(P[2*i+1])go(2*i+1)})(1);
-const Y0=Math.floor(Math.min(...ids.map(i=>SPN[i].b||9999))/50)*50,LX=y=>(y-Y0)*(phone()?2.6:7),LY=i=>ROW[i]*6,LEND=LX(NOW),LB={x:-10,y:-14,w:LEND+14,h:rn*6+26},LP=()=>({l:phone()?14:40,r:phone()?92:150,t:(phone()?128:108)+(grp?50:0),b:phone()?168:100});
+const Y0=Math.floor(Math.min(...ids.map(i=>SPN[i].b||9999))/50)*50,LX=y=>(y-Y0)*(phone()?2.6:7),LY=i=>ROW[i]*6,LEND=LX(NOW),LB={x:-10,y:-14,w:LEND+14,h:rn*6+26},LP=()=>({l:phone()?14:40,r:phone()?92:150,t:(phone()?156:124)+(grp?50:0),b:phone()?168:100});
 {let s='',ln='',tx='';for(let y=Y0;y<=NOW;y+=50)s+=`<line x1="${LX(y)}" x2="${LX(y)}" y1="-30" y2="${rn*6+20}" class="gr"/>`;
 for(const i of ids){const o=SPN[i],y=LY(i),x=o.live?LEND:LX(o.b),g=P[i].g,k=kids(i);
   if(k.length){const xx=o.live?LEND-6:x;ln+=`<path class="lk" data-l="${i}" d="M${xx} ${Math.min(y,...k.map(LY))}V${Math.max(y,...k.map(LY))}${o.live?`M${xx} ${y}H${x}`:''}"/>`}
@@ -190,7 +190,7 @@ let cl=[];const M=pan($('places'),v=>{$('land').setAttribute('transform',`transl
   const A2=now(),s2=grp?new Set(grp[2]):null;$('arcs').innerHTML=yr||grp?MV.filter(m=>(!yr||m.y<=yr)&&(!s2||s2.has(m.i))).map(m=>{const[p,q]=[XY(m.a),XY(m.b)].map(([x,y])=>[x*v.k+v.x,y*v.k+v.y]),dx=q[0]-p[0],dy=q[1]-p[1],t=yr?Math.min(1,(yr-m.y)/6):1;return`<path pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0]+q[0])/2-dy*.42).toFixed(1)} ${((p[1]+q[1])/2+dx*.24).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}" style="stroke:var(--${side(m.i)});opacity:${m.g=='d'?.45:.95};stroke-dasharray:${t.toFixed(2)} 1"/>`}).join(''):'';M.at2=A2;const a=Object.keys(A2).map(k=>{const[x,y]=XY(k);return{x:x*v.k+v.x,y:y*v.k+v.y,ks:[k],n:A2[k].length}}).sort((p,q)=>q.n-p.n);cl=[];for(const p of a){const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<44);if(c){c.ks.push(...p.ks);c.n+=p.n}else cl.push(p)}
   $('pins').innerHTML=cl.map((c,n)=>{const r=9+Math.min(10,Math.sqrt(c.n)*2.1),l=PLACES[c.ks[0]][0].split(/,| \(| and /)[0]+(c.ks.length>1?' +'+(c.ks.length-1):''),ok=c.ks.some(k=>A2[k].some(e=>e.g!='d'));return`<g class="c ${ok?'':'weak'} ${M_sel==c.ks[0]?'sel':''}" data-c="${n}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="${r.toFixed(1)}"/><circle r="22" style="fill:transparent;stroke:none"/><text class="ct" y="4">${c.n}</text><text class="nm" y="${(r+15).toFixed(0)}">${E(l)}</text></g>`}).join('');if(tab=='places')pct(v.k)},.03,60);
 let M_sel='';
-const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-46,180,60)][n],220,{l:16,r:16,t:phone()?128:100,b:phone()?220:150})};
+const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-46,180,60)][n],220,{l:16,r:16,t:phone()?188:116,b:phone()?220:150})};
 M.tap=el=>{const c=cl[el?.closest?.('.c')?.dataset.c];if(!c){M_sel='';return shut()}if(c.ks.length>1&&M.v.k<9){const p=c.ks.map(XY),x=p.map(a=>a[0]),y=p.map(a=>a[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(Math.max(w,h)>1.5)return M.box({x:Math.min(...x)-w*.3-1,y:Math.min(...y)-h*.3-1,w:w*1.6+2,h:h*1.6+2},200)}
   M_sel=c.ks[0];M.go();const es=c.ks.flatMap(k=>M.at2[k]||[]).sort((a,b)=>a.y-b.y),by={};es.forEach(e=>(by[e.i]??=[]).push(e));const n=Object.keys(by).length;
   $('pb').innerHTML=`<h2 style="font-size:29px">${c.ks.map(k=>E(PLACES[k][0])).join('; ')}</h2><p style="color:var(--m);margin-top:6px">${n} ${n>1?'people':'person'} · ${es.length} event${es.length>1?'s':''} · ${es[0].y}${es.length>1&&es.at(-1).y!=es[0].y?' to '+es.at(-1).y:''}</p>`+Object.entries(by).map(([i,v])=>`<h3 style="margin:14px 0 0">${per(+i)}</h3>${v.map(e=>`<div class="lf"><time>${e.y}</time><div>${E(e.t)}<small>${lab(e.g)}</small></div></div>`).join('')}`).join('');$('pb').scrollTop=0;$('panel').classList.add('on')};
@@ -204,12 +204,12 @@ $('ys').oninput=e=>{stop();yset(+e.target.value)};$('ya').onclick=()=>{stop();ys
 /* ---- summary ---- */
 const cg=g=>ids.filter(i=>P[i].g==g).length;$('tally').textContent=`Of ${ids.length-1} parent links, ${cg('p')} are proven, ${cg('b')} probable, ${cg('d')} doubtful and ${cg('f')} known in the family.`;
 $('dna').innerHTML=[['Central Scotland and Northern Ireland',21,'green'],['Southern Wales',20,'green'],['Connacht, Ireland',10,'green'],['Leinster, Ireland',5,'green'],['Munster, Ireland',3,'green'],['Hebrides and Isle of Man',2,'green'],['South-east England',14,'sand'],['West Midlands',8,'sand'],['Cornwall',7,'sand'],['East Midlands',4,'sand'],['North-west Germany',6,'blue']].map(([n,v,c])=>`<div><span>${n}</span><i style="width:${v/21*100}%;background:var(--${c})"></i><b>${v}%</b></div>`).join('');
-{const years=evs.filter(e=>e.g=='p').map(e=>e.y),early=Math.min(...years),pct=Math.round(cg('p')/(ids.length-1)*100);$('hud').innerHTML=`<div><b>${ids.length-1}</b><span>people</span></div><div><b>13</b><span>generations</span></div><div><b>${early}</b><span>earliest proven</span></div><div><b>${pct}%</b><span>proven</span></div><div><b>61/33/6</b><span>DNA mix</span></div>`}
+{const years=evs.filter(e=>e.g=='p').map(e=>e.y),early=Math.min(...years),pct=Math.round(cg('p')/(ids.length-1)*100);$('hud').innerHTML=`<div><b>${ids.length-1}</b><span>People</span></div><div><b>13</b><span>Generations</span></div><div><b>${early}</b><span>Earliest proven</span></div><div><b>${pct}%</b><span>Proven</span></div><div><b>61/33/6</b><span>DNA mix</span></div>`}
 if($('linepick'))$('linepick').innerHTML=[['Noakes','sand',16],['Ford and Middleton','green',9],['Stafford and Campbell','nz',10],['Yearsley','blue',12],['Gough','rose',104]].map(([n,c,i])=>`<button data-go="${i}"><i style="--c:var(--${c});background:var(--${c})"></i>${n}</button>`).join('');
 const hs=[...document.querySelectorAll('#sum h1,#sum h2')];$('tick').innerHTML=hs.map((h,n)=>`<a href="#summary" data-n="${n}" aria-label="${E(h.textContent)}"></a>`).join('');$('tick').onclick=e=>{const n=e.target.dataset.n;if(n){e.preventDefault();hs[n].scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
 const spy=()=>{let c=0;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<innerHeight*.5)c=n});[...$('tick').children].forEach((a,n)=>a.classList.toggle('on',n==c))};$('summary').addEventListener('scroll',spy,{passive:true});spy();
 
 fan();T.box(box());T.jump();open(location.hash.slice(1)||'tree',1);
-if(tab=='tree'&&innerWidth<700){T.at(0,-260,.5,innerWidth/2,innerHeight*.5);T.jump()}
+if(tab=='tree'&&innerWidth<700){T.at(0,-260,.48,innerWidth/2,innerHeight*.58);T.jump()}
 addEventListener('hashchange',()=>open(location.hash.slice(1),1));let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box());if(lives())V.box(LB,0,LP())}M.go()});
 }
