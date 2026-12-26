@@ -89,9 +89,13 @@ $('px').onclick=shut;
 const TABS={tree:'Tree',records:'Records',timeline:'Timeline',places:'Places',summary:'Summary'},SUB={records:['Gallery','Index','Open questions'],timeline:['Stories','Lives','All events'],places:['Britain & Ireland','Australia','Everywhere']},on={records:0,timeline:0,places:0};let tab='tree';
 $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-tab="${k}">${v}</button>`).join('');
 function open(k,quiet){if(!TABS[k])k='tree';if(k!=tab)shut();tab=k;for(const t in TABS)$(t).classList.toggle('on',t==k);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==k));$('tip').classList.remove('on');
-  $('tools').hidden=k!='tree'&&k!='places'&&!lives();$('yr').hidden=k!='places';if(k!='places')stop();if(lives())lset();$('gw').hidden=k!='tree';sub();if(k=='places'){if(!M.set){M.set=1;view(0);M.jump()}else M.go()}if(k=='tree')T.go();if(!quiet&&location.hash.slice(1)!=k)history.replaceState(null,'','#'+k)}
+  $('tools').hidden=k!='tree'&&k!='places'&&!lives();$('yr').hidden=k!='places';if(k!='places')stop();if(lives())lset();$('gw').hidden=k!='tree';sub();if(k=='places'){if(!M.set){M.set=1;view(0);M.jump()}else M.go()}if(k=='tree')T.go();if(!quiet)syncTabHash()}
 function sub(){const s=SUB[tab];$('sub').hidden=!s;$('leg').classList.toggle('low',!!grp&&tab!='tree');document.body.classList.toggle('gp',!!grp);$('leg').hidden=!grp&&(tab!='tree'||how!='c')||!!grp&&(tab=='records'||tab=='summary');if(s)$('sub').innerHTML=s.map((x,n)=>`<button data-sub="${n}" aria-pressed="${on[tab]==n}">${E(x)}</button>`).join('')}
-const setSub=n=>{on[tab]=n;sub();if(tab=='records'){$('gal').hidden=n!=0;$('idx').hidden=n!=1;$('myq').hidden=n!=2;$('rf').hidden=n==2;$('records').scrollTop=0}if(tab=='timeline'){$('tl').hidden=n!=0;$('lv').hidden=n!=1;$('te').hidden=n!=2;$('tools').hidden=n!=1;$('gw').hidden=true;$('timeline').scrollTop=0;if(n==1)lset()}if(tab=='places')view(n)};
+function syncTabHash(){
+  const key=tab==='records'&&on.records===2?'questions':tab;
+  if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);
+}
+const setSub=n=>{on[tab]=n;sub();if(tab=='records'){$('gal').hidden=n!=0;$('idx').hidden=n!=1;$('myq').hidden=n!=2;$('rf').hidden=n==2;$('records').scrollTop=0;syncTabHash()}if(tab=='timeline'){$('tl').hidden=n!=0;$('lv').hidden=n!=1;$('te').hidden=n!=2;$('tools').hidden=n!=1;$('gw').hidden=true;$('timeline').scrollTop=0;if(n==1)lset()}if(tab=='places')view(n)};
 const gen=()=>$('gb').innerHTML=(lim>12?'13 generations':lim+' generations')+' <span style="font-size:11px">▾</span>';gen();
 let mn;const menu=(btn,html,up)=>{if(mn){const same=mn.b==btn;mn.remove();mn=null;if(same)return}mn=document.createElement('div');mn.b=btn;mn.className='menu';mn.innerHTML=html;document.body.append(mn);const r=btn.getBoundingClientRect(),w=mn.offsetWidth;mn.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';mn.style[up?'bottom':'top']=(up?innerHeight-r.top+12:r.bottom+12)+'px'};
 $('gb').onclick=e=>{e.stopPropagation();menu($('gb'),[3,5,7,9,13].map(n=>`<button data-gen="${n}" aria-checked="${n==lim}">${n==13?'All 13':n} generations</button>`).join(''),1)};
@@ -119,7 +123,7 @@ function recs(){const cnt=g=>FINDINGS.filter(f=>f.g==g).length;$('rf').innerHTML
   $('idx').innerHTML=a.map(([f,n])=>`<button class="row" data-rec="${n}"><b>${E(f.h)}</b>${lab(f.g)}<span>${E(f.c)}</span></button>`).join('')}
 function rec(n){ri=n;const f=FINDINGS[n],v=$('view');v.hidden=0;v.innerHTML=`<span class="no">${String(n+1).padStart(3,'0')} / ${FINDINGS.length}</span><div class="bt"><button data-step="-1" aria-label="Previous">‹</button><button data-step="1" aria-label="Next">›</button><button data-step="x" aria-label="Close">×</button></div><div><div class="pg">${f.im?`<img src="${f.im}" alt="${E(f.h)}">`:''}<blockquote>${f.q?E(f.q):E(f.c)}</blockquote></div><div class="in"><small>${E(f.b)}</small><h2>${E(f.h)}</h2><p>${lab(f.g,f.s)}</p><p>${E(f.c)}</p><p>${E(f.w)}</p>${f.r?`<p>Others it could be: ${E(f.r)}</p>`:''}<p>${f.u?`<a href="${E(f.u)}">${E(f.src||'Open the source')}</a>`:E(f.src)}</p><div class="who">${owner[n].map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div></div></div>`;v.scrollTop=0}
 recs();
-$('myq').innerHTML=`<p class="lead">What we still want to know, what has been checked, and what would settle it. If you can help with any of these, tap the button.</p>`+MY.map(m=>`<div class="mq"><h2>${E(m[0])}</h2><p>${E(m[2])}</p><dl><dt>Checked</dt><dd>${E(m[3])}</dd><dt>Would settle it</dt><dd>${E(m[4])}</dd></dl><div class="who">${m[1].map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div><button class="tellb" data-tell="${E(m[0])}">I know something</button></div>`).join('');
+$('myq').innerHTML=`<p class="lead">A clipping, a letter or a name in a family Bible could answer one of these questions. Please keep living relatives’ details private.</p>`+MY.map(m=>`<div class="mq"><h2>${E(m[0])}</h2><p>${E(m[2])}</p><dl><dt>Checked</dt><dd>${E(m[3])}</dd><dt>Would settle it</dt><dd>${E(m[4])}</dd></dl><div class="who">${m[1].map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div><button class="tellb" data-tell="${E(m[0])}">I know something</button></div>`).join('');
 
 /* ---- tell Bryce: nothing is stored or sent by this page ---- */
 let about='';const tell=s=>{about=s;$('ta').textContent=s;$('tt').value='';$('tm').textContent='';$('tb').hidden=0;$('tt').focus()};
@@ -152,7 +156,7 @@ const ST=[['1917','Three Lidcombe Braves','The Cumberland Argus printed photogra
 ['1911','Bert at the Red Lion','The census found Herbert Yearsley, 4, living in the hotel with his parents, his brother, a governess and the staff. His father had married at 43, and died five years after this.',[12,24,25],'p'],['1922','Fifteen, and off to Australia','Six years after his father died, Bert Yearsley sailed from Tilbury on the Moreton Bay, a brand-new Commonwealth ship. He was listed as a farm worker. Six weeks later, on 22 May, he landed in Sydney. He was 15.',[12],'p'],
 ['1923','A breadcarter and an islander’s daughter','Leslie Stafford married Helen Campbell in Sydney. He was descended from an army family in India. Her father Colin came, by other trees, from the Isle of Tiree. By 1954 they were at 3 Francis Street, Lidcombe.',[10,11,22],'p'],
 
-['1919','Miss Ford, not Miss Thompson','Robert Noakes’s marriage at Auburn was registered, two years after his brother Jack was killed in France. His bride was Esther Caroline Dorothea Ford. The tree had given her another woman’s name and parents.',[8,9],'p']];
+['1919','The bride at Auburn','The Auburn marriage index pairs Robert S. Noakes with Esther C. D. Ford. The Lidcombe electoral rolls later list her as Esther Caroline Dorotea Noakes. The family is still looking for the wedding notice that may call her Dorothy.',[8,9],'p']];
 ST.sort((x,y)=>x[0]-y[0]);$('tl').innerHTML=ST.map(([y,h,p,w,g,im])=>`<div class="st"><time>${y}</time><div><h2>${E(h)}</h2>${im?`<img class="si" src="${im}" alt="Newspaper photographs of Robert, John and Thomas Noakes" loading="lazy">`:''}<p>${E(p)}</p><div class="who">${w.map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div><small>${lab(g)}</small></div></div>`).join('');
 $('te').innerHTML=evs.map(e=>`<button class="ev" data-go="${e.i}"><time>${e.y}</time><div>${E(P[e.i].n)}: ${E(e.t[0].toLowerCase()+e.t.slice(1))}</div><span>${e.p?E(PLACES[e.p][0])+' · ':''}${lab(e.g)}</span></button>`).join('');
 
@@ -214,7 +218,13 @@ $('dna').innerHTML=DNA.map(([n,v,c])=>`<div><span>${n}</span><i style="width:${v
 const hs=[...document.querySelectorAll('#sum h1,#sum h2')];$('tick').innerHTML=hs.map((h,n)=>`<a href="#summary" data-n="${n}" aria-label="${E(h.textContent)}"></a>`).join('');$('tick').onclick=e=>{const n=e.target.dataset.n;if(n){e.preventDefault();hs[n].scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
 const spy=()=>{let c=0;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<innerHeight*.5)c=n});[...$('tick').children].forEach((a,n)=>a.classList.toggle('on',n==c))};$('summary').addEventListener('scroll',spy,{passive:true});spy();
 
-fan();T.box(box());T.jump();open(location.hash.slice(1)||'tree',1);
+function followHash(){
+  const key=location.hash.slice(1);
+  if(key==='questions'){open('records',1);setSub(2);return}
+  open(key||'tree',1);
+  if(key==='records'&&on.records===2)setSub(0);
+}
+fan();T.box(box());T.jump();followHash();
 if(tab=='tree'&&innerWidth<700&&!calm)setTimeout(()=>{if(!T.moved()&&!sel&&tab=='tree'){T.at(0,-330,.44,innerWidth/2,innerHeight*.5);T.slow=420}},1100);
-addEventListener('hashchange',()=>open(location.hash.slice(1),1));let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box());if(lives())V.box(LB,0,LP())}M.go()});
+addEventListener('hashchange',followHash);let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box());if(lives())V.box(LB,0,LP())}M.go()});
 }
