@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const ids=Object.keys(P).map(Number),G=i=>31-Math.clz32(i),GR={p:'Proven',b:'Probable',d:'Doubtful',f:'Family'};
 const ini=n=>n.replace(/[^A-Za-z ,]/g,'').split(',')[0].split(' ').filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i==0||i==a.length-1).join('');
 const side=i=>{while(i>15)i>>=1;return{8:'sand',4:'sand',2:'sand',9:'green',5:'nz',10:'nz',11:'nz',12:'blue',6:'blue',3:'blue',13:'rose',7:'grey'}[i]||'grey'};
-let how='c',cty='';const cn=i=>{for(const k in FROM)if(FROM[k].includes(i))return k;return'en'},col=i=>how=='c'?cn(i):side(i);
+let how='l',cty='';const cn=i=>{for(const k in FROM)if(FROM[k].includes(i))return k;return'en'},col=i=>how=='c'?cn(i):side(i);
 const basis=i=>{const p=P[i],b=(p.ev||[]).find(e=>/^(Born|Baptised)/.test(e[1]));return p.live||i==1||cn(i)=='un'?'':b?({p:'recorded',b:'probable',d:'by the tree, not proven',f:'known in the family'})[b[3]]:'from where the family lived'};
 const rel=i=>{const g=G(i),m=i%2?'mother':'father';if(!g)return'You';if(g==1)return m[0].toUpperCase()+m.slice(1);if(g==2)return'Grand'+m;if(g==3)return'Great-grand'+m;const n=g-2,s=n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th';return n+s+' great-grand'+m};
 const pl=(...k)=>ids.filter(i=>!P[i].live&&(P[i].ev||[]).some(e=>k.includes(e[2]))),cf=k=>ids.filter(i=>i>1&&!P[i].live&&cn(i)==k),has=a=>a.filter(i=>P[i]);
@@ -30,7 +30,7 @@ function pan(el,draw,min,max){
     draw(v)};
   const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(step)}};
   const z={v,t,slow:0,by(f,x=innerWidth/2,y=innerHeight/2){const k=Math.max(min,Math.min(max,t.k*f));t.x=x-(x-t.x)*k/t.k;t.y=y-(y-t.y)*k/t.k;t.k=k;go()},
-    box(b,slow,pad){const r=pad||{l:24,r:24,t:phone()?168:84,b:phone()?140:84},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
+    box(b,slow,pad){const r=pad||{l:16,r:16,t:phone()?118:108,b:phone()?156:92},k=Math.max(min,Math.min(max,Math.min((innerWidth-r.l-r.r)/b.w,(innerHeight-r.t-r.b)/b.h)));t.k=k;t.x=r.l+(innerWidth-r.l-r.r-b.w*k)/2-b.x*k;t.y=r.t+(innerHeight-r.t-r.b-b.h*k)/2-b.y*k;vx=vy=0;z.slow=slow||150;go()},
     at(x,y,k,sx=innerWidth/2,sy=innerHeight/2){t.k=Math.max(min,Math.min(max,k));t.x=sx-x*t.k;t.y=sy-y*t.k;vx=vy=0;z.slow=190;go()},jump(){Object.assign(v,t);draw(v)},moved:()=>moved,go};
   el.addEventListener('wheel',e=>{e.preventDefault();z.slow=0;vx=vy=0;if(e.ctrlKey||!e.shiftKey)z.by(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?18:1)))*(e.ctrlKey?.012:.0042)),e.clientX,e.clientY)},{passive:false});
   let lt=0;
@@ -49,8 +49,8 @@ lay(2,-SP,0);lay(3,0,SP);
 const arc=(a,b,r,R1)=>{const p=(t,q)=>(q*Math.sin(t)).toFixed(1)+' '+(-q*Math.cos(t)).toFixed(1),f=b-a>Math.PI?1:0;return`M${p(a,r)}A${r} ${r} 0 ${f} 1 ${p(b,r)}L${p(b,R1)}A${R1} ${R1} 0 ${f} 0 ${p(a,R1)}Z`};
 let lim=13,sel=0;
 function fan(){let s='',tx='';L.length=0;
-  for(const i of ids){if(i<2||G(i)>lim)continue;const g=G(i),[a,b]=A[i],r=R(g),r1=R(g+1),d=arc(a,b,r,r1),gr=P[i].g,m=Math.max(how=='c'?62:20,how=='c'?100-g*3:88-g*5.5)*(gr=='p'||gr=='f'?1:gr=='b'?.72:.62);
-    s+=`<path class="w" data-i="${i}" d="${d}" fill="color-mix(in oklab,var(--${col(i)}) ${m.toFixed(0)}%,var(--bg))"/>`;if(gr=='d')s+=`<path class="w h" data-h="${i}" d="${d}" fill="url(#hatch)"/>`;
+  for(const i of ids){if(i<2||G(i)>lim)continue;const g=G(i),[a,b]=A[i],r=R(g),r1=R(g+1),d=arc(a,b,r,r1),gr=P[i].g,m=Math.max(how=='c'?70:46,how=='c'?100-g*2.2:94-g*2.6)*(gr=='p'||gr=='f'?1:gr=='b'?.82:.6);
+    s+=`<path class="w ${gr}" data-i="${i}" d="${d}" fill="color-mix(in oklab,var(--${col(i)}) ${m.toFixed(0)}%,var(--bg))"/>`;if(gr=='d')s+=`<path class="w h" data-h="${i}" d="${d}" fill="url(#hatch)"/>`;
     const am=(a+b)/2,rm=(r+r1)/2,al=(b-a)*r,wd=r1-r,tan=g<3&&al>wd,W=(tan?al*.86:wd-14),H=(tan?wd:(b-a)*rm)-6;
     let nm=P[i].n.split(', ')[0],ln=[nm];const ws=nm.split(' ');
     if(nm.length>13&&ws.length>1){let best=1e9;for(let c=1;c<ws.length;c++){const x=ws.slice(0,c).join(' '),y=ws.slice(c).join(' '),q=Math.max(x.length,y.length);if(q<best){best=q;ln=[x,y]}}}
@@ -58,7 +58,7 @@ function fan(){let s='',tx='';L.length=0;
     let deg=am*180/Math.PI;deg=tan?(Math.abs(deg)>90?deg+180:deg):deg>0?deg-90:deg+90;
     const tot=ln.length*1.1+(y?.8:0),y0=-tot/2*f+f*.85;
     tx+=`<text class="t" data-t="${i}" data-f="${f.toFixed(1)}" font-size="${f.toFixed(1)}" transform="translate(${(rm*Math.sin(am)).toFixed(1)} ${(-rm*Math.cos(am)).toFixed(1)})rotate(${deg.toFixed(1)})">${ln.map((l,n)=>`<tspan x="0" y="${(y0+n*f*1.1).toFixed(1)}">${E(l)}</tspan>`).join('')}${y?`<tspan class="y" x="0" y="${(y0+ln.length*f*1.08).toFixed(1)}" font-size="${(f*.62).toFixed(1)}">${E(y)}</tspan>`:''}</text>`}
-  $('fan').innerHTML=s+tx+`<circle r="122" fill="var(--card)" data-i="1"/><text class="t" font-size="46" y="6" style="opacity:1">Bryce</text><text class="t" font-size="16" y="34" style="opacity:1;fill:var(--m)">13 generations</text>`;
+  $('fan').innerHTML=s+tx+`<circle r="122" fill="var(--card)" stroke="#2a3038" stroke-width="1" data-i="1"/><text class="t" font-size="42" y="4" style="opacity:1">Bryce</text><text class="t" font-size="13" y="28" style="opacity:1;fill:var(--m);font-family:var(--mono)">13 generations</text>`;
   L.push(...$('fan').querySelectorAll('[data-t]'));mark();T.draw?.()}
 const T=pan($('tree'),v=>{$('fan').setAttribute('transform',`translate(${v.x.toFixed(2)} ${v.y.toFixed(2)})scale(${v.k.toFixed(4)})`);for(const l of L){const o=Math.max(0,Math.min(1,(l.dataset.f*v.k-5.6)/.6)),q=o.toFixed(2);if(l._o!==q){l._o=q;l.style.opacity=q}}if(tab=='tree')pct(v.k)},.08,5);
 T.draw=()=>{L.forEach(l=>l._o=null);T.go()};
@@ -68,7 +68,7 @@ T.tap=el=>{const i=+el?.closest?.('[data-i]')?.dataset.i;i?show(i):shut()};
 $('tree').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)return $('tip').classList.remove('on');const i=+e.target.dataset?.i,t=$('tip');t.classList.toggle('on',i>1);if(i>1){t.textContent=P[i].n;t.style.left=e.clientX+'px';t.style.top=e.clientY+'px'}});
 $('tree').addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
 function mark(){const f=$('fan'),h=sel>1?new Set(path(sel)):lit();f.classList.toggle('dim',sel>1||!!cty||!!grp);f.querySelectorAll('.w,[data-t]').forEach(e=>{const i=+(e.dataset.i||e.dataset.h||e.dataset.t);e.classList.toggle('hl',h.has(i));e.classList.toggle('sel',i==sel&&!!e.dataset.i)});lmark()}
-function fly(i){if(i<2)return T.box(box());const g=G(i),[a,b]=A[i],r=(R(g)+R(g+1))/2,am=(a+b)/2,pw=phone()?0:Math.min(440,innerWidth*.5);T.at(r*Math.sin(am),-r*Math.cos(am),phone()?.95:1.05,(innerWidth-pw)/2,phone()?innerHeight*.2+30:innerHeight/2)}
+function fly(i){if(i<2)return T.box(box());const g=G(i),[a,b]=A[i],r=(R(g)+R(g+1))/2,am=(a+b)/2,pw=phone()?0:Math.min(440,innerWidth*.5);T.at(r*Math.sin(am),-r*Math.cos(am),phone()?.95:1.05,(innerWidth-pw)/2,phone()?innerHeight*.28:innerHeight/2)}
 
 /* ---- person panel ---- */
 let seg='Story';
@@ -95,8 +95,8 @@ const setSub=n=>{on[tab]=n;sub();if(tab=='records'){$('gal').hidden=n!=0;$('idx'
 const gen=()=>$('gb').innerHTML=(lim>12?'13 generations':lim+' generations')+' <span style="font-size:11px">▾</span>';gen();
 let mn;const menu=(btn,html,up)=>{if(mn){const same=mn.b==btn;mn.remove();mn=null;if(same)return}mn=document.createElement('div');mn.b=btn;mn.className='menu';mn.innerHTML=html;document.body.append(mn);const r=btn.getBoundingClientRect(),w=mn.offsetWidth;mn.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';mn.style[up?'bottom':'top']=(up?innerHeight-r.top+12:r.bottom+12)+'px'};
 $('gb').onclick=e=>{e.stopPropagation();menu($('gb'),[3,5,7,9,13].map(n=>`<button data-gen="${n}" aria-checked="${n==lim}">${n==13?'All 13':n} generations</button>`).join(''),1)};
-const sw=(h,m)=>`<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="color-mix(in oklab,var(--sand) ${m}%,var(--bg))"/>${h?'<rect width="30" height="20" fill="url(#hatch)"/>':''}</svg>`;
-$('hb').onclick=e=>{e.stopPropagation();menu($('hb'),`<div class="key"><b style="font-weight:500">How each wedge is shaded</b><div>${sw(0,85)}<span>Proven, or known in the family</span></div><div>${sw(0,42)}<span>Probable</span></div><div>${sw(1,60)}<span>Doubtful, no record yet</span></div><div><i style="--c:var(--un);margin-top:5px"></i><span>Grey: country not known yet</span></div></div><button data-how="${how=='c'?'l':'c'}">Colour by ${how=='c'?'family line':'country'}</button><button data-list="1">List of everyone</button><button data-tab="summary">How sure are we?</button>`)};
+const sw=(h,m,dash)=>`<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="color-mix(in oklab,var(--sand) ${m}%,var(--bg))" stroke="#f4f6f8" stroke-width="${dash==='f'?1.6:1}" ${dash==='b'?'stroke-dasharray="4 2.5"':''}/>${h?'<rect width="30" height="20" fill="url(#hatch)"/>':''}</svg>`;
+$('hb').onclick=e=>{e.stopPropagation();menu($('hb'),`<div class="key"><b style="font-weight:500">How each wedge is drawn</b><div>${sw(0,85)}<span>Proven: solid edge</span></div><div>${sw(0,55,'b')}<span>Probable: dashed edge</span></div><div>${sw(1,40)}<span>Doubtful: faint, hatched</span></div><div>${sw(0,28,'f')}<span>Family: outlined</span></div><div><i style="--c:var(--un);margin-top:5px"></i><span>Grey: country not known yet</span></div></div><button data-how="${how=='c'?'l':'c'}">Colour by ${how=='c'?'family line':'country'}</button><button data-list="1">List of everyone</button><button data-tab="summary">How sure are we?</button>`)};
 $('zi').onclick=()=>cur().by(1.5);$('zo').onclick=()=>cur().by(1/1.5);$('fit').onclick=()=>{shut();tab=='tree'?T.box(box()):lives()?V.box(LB,0,LP()):view(2)};
 const cur=()=>tab=='places'?M:lives()?V:T;
 const leg=()=>$('leg').innerHTML=grp?`<button data-gx="1" aria-label="Clear group">${E(grp[0])}, ${grp[2].length} <span style="font-size:17px">×</span></button>`:Object.keys(COUNTRY).filter(k=>k!='un').map(k=>`<button data-cty="${k}" aria-pressed="${cty==k}"><i style="--c:var(--${k})"></i>${COUNTRY[k]}</button>`).join('');leg();
@@ -115,7 +115,7 @@ addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventD
 let rf='p',ri=0;const owner=FINDINGS.map((f,n)=>ids.filter(i=>(P[i].f||[]).includes(n)));
 function recs(){const cnt=g=>FINDINGS.filter(f=>f.g==g).length;$('rf').innerHTML=[['p','Proven'],['b','Probable'],['d','Doubtful'],['a','All']].map(([k,v])=>`<button data-rf="${k}" aria-pressed="${rf==k}">${v} ${k=='a'?FINDINGS.length:cnt(k)}</button>`).join('');
   const a=FINDINGS.map((f,n)=>[f,n]).filter(([f])=>rf=='a'||f.g==rf).sort((x,y)=>!!y[0].im-!!x[0].im||/Trove/.test(y[0].src)-/Trove/.test(x[0].src));
-  $('gal').innerHTML=a.map(([f,n])=>`<button class="slip ${n%3==1?'old':''}" style="--a:${((n*37%11)-5)*.13}deg" data-rec="${n}">${f.im?`<img src="${f.im}" alt="">`:''}${E(((f.q||f.c).length>190?(f.q||f.c).slice(0,190).replace(/\s\S*$/,'')+'…':f.q||f.c))}<small>${E(f.h)}<br>${lab(f.g)}</small></button>`).join('');
+  $('gal').innerHTML=a.map(([f,n])=>`<button class="slip" data-rec="${n}">${f.im?`<img src="${f.im}" alt="">`:''}${E(((f.q||f.c).length>190?(f.q||f.c).slice(0,190).replace(/\s\S*$/,'')+'…':f.q||f.c))}<small>${E(f.h)}<br>${lab(f.g)}</small></button>`).join('');
   $('idx').innerHTML=a.map(([f,n])=>`<button class="row" data-rec="${n}"><b>${E(f.h)}</b>${lab(f.g)}<span>${E(f.c)}</span></button>`).join('')}
 function rec(n){ri=n;const f=FINDINGS[n],v=$('view');v.hidden=0;v.innerHTML=`<span class="no">${String(n+1).padStart(3,'0')} / ${FINDINGS.length}</span><div class="bt"><button data-step="-1" aria-label="Previous">‹</button><button data-step="1" aria-label="Next">›</button><button data-step="x" aria-label="Close">×</button></div><div><div class="pg">${f.im?`<img src="${f.im}" alt="${E(f.h)}">`:''}<blockquote>${f.q?E(f.q):E(f.c)}</blockquote></div><div class="in"><small>${E(f.b)}</small><h2>${E(f.h)}</h2><p>${lab(f.g,f.s)}</p><p>${E(f.c)}</p><p>${E(f.w)}</p>${f.r?`<p>Others it could be: ${E(f.r)}</p>`:''}<p>${f.u?`<a href="${E(f.u)}">${E(f.src||'Open the source')}</a>`:E(f.src)}</p><div class="who">${owner[n].map(i=>`<button data-go="${i}">${av(i)}${E(P[i].n)}</button>`).join('')}</div></div></div>`;v.scrollTop=0}
 recs();
@@ -162,7 +162,7 @@ for(const i of [...ids].sort((a,b)=>a-b)){const p=P[i],y=(p.y||'').match(/\d{4}/
   let b=/^died/.test(p.y)?0:+y[0]||0,d=/^died/.test(p.y)?+y[0]:+y[1]||0,est=0;const bv=(p.ev||[]).find(e=>/^(Born|Baptised)/.test(e[1]));if(!b&&bv)b=bv[0];if(!b){b=c&&c.b?c.b-30:ev[0]?ev[0]-30:1930-30*(G(i)-3);est=1}
   if(!d){const dv=(p.ev||[]).find(e=>/^(Died|Buried)/.test(e[1]));d=dv?dv[0]:0}SPN[i]={b,d:d||Math.max(b+45,...ev),est,open:!d}}
 let rn=0;(function go(i){if(P[2*i])go(2*i);const gp=G(i)<3?3:0;rn+=gp;ROW[i]=rn++;rn+=gp;if(P[2*i+1])go(2*i+1)})(1);
-const Y0=Math.floor(Math.min(...ids.map(i=>SPN[i].b||9999))/50)*50,LX=y=>(y-Y0)*(phone()?2.6:7),LY=i=>ROW[i]*6,LEND=LX(NOW),LB={x:-10,y:-14,w:LEND+14,h:rn*6+26},LP=()=>({l:phone()?14:40,r:phone()?92:150,t:(phone()?150:112)+(grp?50:0),b:phone()?150:100});
+const Y0=Math.floor(Math.min(...ids.map(i=>SPN[i].b||9999))/50)*50,LX=y=>(y-Y0)*(phone()?2.6:7),LY=i=>ROW[i]*6,LEND=LX(NOW),LB={x:-10,y:-14,w:LEND+14,h:rn*6+26},LP=()=>({l:phone()?14:40,r:phone()?92:150,t:(phone()?128:108)+(grp?50:0),b:phone()?168:100});
 {let s='',ln='',tx='';for(let y=Y0;y<=NOW;y+=50)s+=`<line x1="${LX(y)}" x2="${LX(y)}" y1="-30" y2="${rn*6+20}" class="gr"/>`;
 for(const i of ids){const o=SPN[i],y=LY(i),x=o.live?LEND:LX(o.b),g=P[i].g,k=kids(i);
   if(k.length){const xx=o.live?LEND-6:x;ln+=`<path class="lk" data-l="${i}" d="M${xx} ${Math.min(y,...k.map(LY))}V${Math.max(y,...k.map(LY))}${o.live?`M${xx} ${y}H${x}`:''}"/>`}
@@ -190,7 +190,7 @@ let cl=[];const M=pan($('places'),v=>{$('land').setAttribute('transform',`transl
   const A2=now(),s2=grp?new Set(grp[2]):null;$('arcs').innerHTML=yr||grp?MV.filter(m=>(!yr||m.y<=yr)&&(!s2||s2.has(m.i))).map(m=>{const[p,q]=[XY(m.a),XY(m.b)].map(([x,y])=>[x*v.k+v.x,y*v.k+v.y]),dx=q[0]-p[0],dy=q[1]-p[1],t=yr?Math.min(1,(yr-m.y)/6):1;return`<path pathLength="1" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${((p[0]+q[0])/2-dy*.42).toFixed(1)} ${((p[1]+q[1])/2+dx*.24).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}" style="stroke:var(--${side(m.i)});opacity:${m.g=='d'?.45:.95};stroke-dasharray:${t.toFixed(2)} 1"/>`}).join(''):'';M.at2=A2;const a=Object.keys(A2).map(k=>{const[x,y]=XY(k);return{x:x*v.k+v.x,y:y*v.k+v.y,ks:[k],n:A2[k].length}}).sort((p,q)=>q.n-p.n);cl=[];for(const p of a){const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<44);if(c){c.ks.push(...p.ks);c.n+=p.n}else cl.push(p)}
   $('pins').innerHTML=cl.map((c,n)=>{const r=9+Math.min(10,Math.sqrt(c.n)*2.1),l=PLACES[c.ks[0]][0].split(/,| \(| and /)[0]+(c.ks.length>1?' +'+(c.ks.length-1):''),ok=c.ks.some(k=>A2[k].some(e=>e.g!='d'));return`<g class="c ${ok?'':'weak'} ${M_sel==c.ks[0]?'sel':''}" data-c="${n}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="${r.toFixed(1)}"/><circle r="22" style="fill:transparent;stroke:none"/><text class="ct" y="4">${c.n}</text><text class="nm" y="${(r+15).toFixed(0)}">${E(l)}</text></g>`}).join('');if(tab=='places')pct(v.k)},.03,60);
 let M_sel='';
-const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-46,180,60)][n],220,{l:16,r:16,t:phone()?130:76,b:phone()?226:158})};
+const view=n=>{const f=(a,b,c,d)=>{const x=60*(a+25),y=60*(my(72)-my(d));return{x,y,w:60*(c-a),h:60*(my(72)-my(b))-y}};M.box([f(-10.6,50.1,1.8,56.3),f(142,-39.5,156,-25),f(-13,-46,180,60)][n],220,{l:16,r:16,t:phone()?128:100,b:phone()?220:150})};
 M.tap=el=>{const c=cl[el?.closest?.('.c')?.dataset.c];if(!c){M_sel='';return shut()}if(c.ks.length>1&&M.v.k<9){const p=c.ks.map(XY),x=p.map(a=>a[0]),y=p.map(a=>a[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(Math.max(w,h)>1.5)return M.box({x:Math.min(...x)-w*.3-1,y:Math.min(...y)-h*.3-1,w:w*1.6+2,h:h*1.6+2},200)}
   M_sel=c.ks[0];M.go();const es=c.ks.flatMap(k=>M.at2[k]||[]).sort((a,b)=>a.y-b.y),by={};es.forEach(e=>(by[e.i]??=[]).push(e));const n=Object.keys(by).length;
   $('pb').innerHTML=`<h2 style="font-size:29px">${c.ks.map(k=>E(PLACES[k][0])).join('; ')}</h2><p style="color:var(--m);margin-top:6px">${n} ${n>1?'people':'person'} · ${es.length} event${es.length>1?'s':''} · ${es[0].y}${es.length>1&&es.at(-1).y!=es[0].y?' to '+es.at(-1).y:''}</p>`+Object.entries(by).map(([i,v])=>`<h3 style="margin:14px 0 0">${per(+i)}</h3>${v.map(e=>`<div class="lf"><time>${e.y}</time><div>${E(e.t)}<small>${lab(e.g)}</small></div></div>`).join('')}`).join('');$('pb').scrollTop=0;$('panel').classList.add('on')};
@@ -204,10 +204,12 @@ $('ys').oninput=e=>{stop();yset(+e.target.value)};$('ya').onclick=()=>{stop();ys
 /* ---- summary ---- */
 const cg=g=>ids.filter(i=>P[i].g==g).length;$('tally').textContent=`Of ${ids.length-1} parent links, ${cg('p')} are proven, ${cg('b')} probable, ${cg('d')} doubtful and ${cg('f')} known in the family.`;
 $('dna').innerHTML=[['Central Scotland and Northern Ireland',21,'green'],['Southern Wales',20,'green'],['Connacht, Ireland',10,'green'],['Leinster, Ireland',5,'green'],['Munster, Ireland',3,'green'],['Hebrides and Isle of Man',2,'green'],['South-east England',14,'sand'],['West Midlands',8,'sand'],['Cornwall',7,'sand'],['East Midlands',4,'sand'],['North-west Germany',6,'blue']].map(([n,v,c])=>`<div><span>${n}</span><i style="width:${v/21*100}%;background:var(--${c})"></i><b>${v}%</b></div>`).join('');
+{const years=evs.filter(e=>e.g=='p').map(e=>e.y),early=Math.min(...years),pct=Math.round(cg('p')/(ids.length-1)*100);$('hud').innerHTML=`<div><b>${ids.length-1}</b><span>people</span></div><div><b>13</b><span>generations</span></div><div><b>${early}</b><span>earliest proven</span></div><div><b>${pct}%</b><span>proven</span></div><div><b>61/33/6</b><span>DNA mix</span></div>`}
+if($('linepick'))$('linepick').innerHTML=[['Noakes','sand',16],['Ford and Middleton','green',9],['Stafford and Campbell','nz',10],['Yearsley','blue',12],['Gough','rose',104]].map(([n,c,i])=>`<button data-go="${i}"><i style="--c:var(--${c});background:var(--${c})"></i>${n}</button>`).join('');
 const hs=[...document.querySelectorAll('#sum h1,#sum h2')];$('tick').innerHTML=hs.map((h,n)=>`<a href="#summary" data-n="${n}" aria-label="${E(h.textContent)}"></a>`).join('');$('tick').onclick=e=>{const n=e.target.dataset.n;if(n){e.preventDefault();hs[n].scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
 const spy=()=>{let c=0;hs.forEach((h,n)=>{if(h.getBoundingClientRect().top<innerHeight*.5)c=n});[...$('tick').children].forEach((a,n)=>a.classList.toggle('on',n==c))};$('summary').addEventListener('scroll',spy,{passive:true});spy();
 
 fan();T.box(box());T.jump();open(location.hash.slice(1)||'tree',1);
-if(tab=='tree'&&innerWidth<700&&!calm)setTimeout(()=>{if(!T.moved()&&!sel&&tab=='tree'){T.at(0,-330,.44,innerWidth/2,innerHeight*.5);T.slow=420}},1100);
+if(tab=='tree'&&innerWidth<700){T.at(0,-260,.5,innerWidth/2,innerHeight*.5);T.jump()}
 addEventListener('hashchange',()=>open(location.hash.slice(1),1));let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!=ww){ww=innerWidth;if(tab=='tree'&&!sel)T.box(box());if(lives())V.box(LB,0,LP())}M.go()});
 }
